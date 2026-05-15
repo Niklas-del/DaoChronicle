@@ -1119,12 +1119,34 @@ async function showDMHub(){
 }
 
 async function createCampaign(){
-  const name=document.getElementById('new-camp-name').value.trim();
-  if(!name)return;
-  const desc=document.getElementById('new-camp-desc')?.value||'';
-  const {data:camp,error}=await sb.from('campaigns').insert({name,description:desc,dm_id:currentUser.id}).select().single();
-  if(error||!camp)return;
-  await sb.from('campaign_members').insert({campaign_id:camp.id,user_id:currentUser.id,role:'dm'});
+  const nameEl = document.getElementById('new-camp-name');
+  const name = nameEl?.value.trim();
+  if(!name) return;
+  const desc = document.getElementById('new-camp-desc')?.value || '';
+
+  // Step 1: create campaign
+  const { data: camp, error: campErr } = await sb
+    .from('campaigns')
+    .insert({ name, description: desc, dm_id: currentUser.id })
+    .select()
+    .single();
+
+  if(campErr) {
+    console.error('Campaign create error:', campErr);
+    alert('Error creating campaign: ' + campErr.message);
+    return;
+  }
+
+  // Step 2: add DM as member
+  const { error: memberErr } = await sb
+    .from('campaign_members')
+    .insert({ campaign_id: camp.id, user_id: currentUser.id, role: 'dm' });
+
+  if(memberErr) {
+    console.error('Member insert error:', memberErr);
+  }
+
+  if(nameEl) nameEl.value = '';
   await showDMHub();
 }
 
