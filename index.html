@@ -1818,25 +1818,31 @@ function renderDMPlayers(){
 //  DM — INVITE PLAYER
 // ═══════════════════════════════════════════════════════
 async function invitePlayer(){
-  const email=document.getElementById('inv-email').value.trim();
-  const username=document.getElementById('inv-username').value.trim();
-  const msg=document.getElementById('invite-msg');
-  if(!email||!username){msg.className='error-msg';msg.textContent='Please fill in email and username';msg.classList.remove('hidden');return}
-  if(!currentCampaign){msg.className='error-msg';msg.textContent='No campaign selected';msg.classList.remove('hidden');return}
-  // Use Supabase magic link invite
-  const res=await fetch(`${SUPABASE_URL}/functions/v1/invite-player`,{
-    method:'POST',
-    headers:{'Content-Type':'application/json','Authorization':'Bearer '+SUPABASE_ANON},
-    body:JSON.stringify({email,username,campaignId:currentCampaign.id})
-  });
-  if(res.ok){
-    msg.className='success-msg';msg.textContent=`✓ Invitation sent to ${email}`;
-    document.getElementById('inv-email').value='';document.getElementById('inv-username').value='';
-  } else {
-    // Fallback: just show the invite code
-    msg.className='success-msg';
-    msg.textContent=`Share this invite code with ${email}: ${currentCampaign.invite_code}`;
+  const email    = document.getElementById('inv-email').value.trim();
+  const username = document.getElementById('inv-username').value.trim();
+  const msg      = document.getElementById('invite-msg');
+
+  if(!email || !username){
+    msg.className = 'error-msg';
+    msg.textContent = 'Please fill in email and username';
+    msg.classList.remove('hidden');
+    return;
   }
+  if(!currentCampaign){
+    msg.className = 'error-msg';
+    msg.textContent = 'No campaign selected';
+    msg.classList.remove('hidden');
+    return;
+  }
+
+  // Just show the invite code — player registers themselves and enters the code
+  msg.className = 'success-msg';
+  msg.innerHTML = `
+    ✦ Send this to <strong>${email}</strong>:<br><br>
+    1. Go to <strong>daochronicle.netlify.app</strong><br>
+    2. Register with this email and any password<br>
+    3. Enter invite code: <strong style="font-size:16px;letter-spacing:2px;color:var(--gold)">${currentCampaign.invite_code}</strong>
+  `;
   msg.classList.remove('hidden');
 }
 
