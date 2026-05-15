@@ -1036,14 +1036,47 @@ async function showPlayerHub(){
 }
 
 async function joinCampaign(){
-  const code=document.getElementById('join-code').value.trim();
-  if(!code)return;
-  const msg=document.getElementById('join-msg');
-  const {data:camp}=await sb.from('campaigns').select('id,name').eq('invite_code',code).single();
-  if(!camp){msg.textContent='Invalid invite code.';msg.style.color='rgb(248,113,113)';msg.classList.remove('hidden');return}
-  await sb.from('campaign_members').upsert({campaign_id:camp.id,user_id:currentUser.id,role:'player'},{onConflict:'campaign_id,user_id'});
-  document.getElementById('join-code').value='';
-  msg.textContent=`Joined "${camp.name}"!`;msg.style.color='rgb(52,211,153)';msg.classList.remove('hidden');
+  const code = document.getElementById('join-code').value.trim().toUpperCase();
+  if(!code) return;
+  const msg = document.getElementById('join-msg');
+  msg.classList.remove('hidden');
+  msg.style.color = 'rgba(240,232,216,0.5)';
+  msg.textContent = 'Searching...';
+
+  // Debug: log what we're searching for
+  console.log('Looking for invite code:', code);
+
+  const { data: camp, error } = await sb
+    .from('campaigns')
+    .select('id, name, invite_code')
+    .ilike('invite_code', code)
+    .maybeSingle();
+
+  console.log('Result:', camp, 'Error:', error);
+
+  if(!camp){
+    msg.style.color = 'rgb(248,113,113)';
+    msg.textContent = 'Invalid invite code. Check spelling and try again.';
+    return;
+  }
+
+  const { error: memberErr } = await sb
+    .from('campaign_members')
+    .upsert(
+      { campaign_id: camp.id, user_id: currentUser.id, role: 'player' },
+      { onConflict: 'campaign_id,user_id' }
+    );
+
+  if(memberErr){
+    console.error('Join error:', memberErr);
+    msg.style.color = 'rgb(248,113,113)';
+    msg.textContent = 'Error joining: ' + memberErr.message;
+    return;
+  }
+
+  document.getElementById('join-code').value = '';
+  msg.style.color = 'rgb(52,211,153)';
+  msg.textContent = `✓ Joined "${camp.name}"!`;
   await showPlayerHub();
 }
 
