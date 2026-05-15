@@ -2,1967 +2,756 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Dao Chronicle</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dao Chronicle — Cultivation Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="dao-config.js"></script>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root{
-  --gold:#c9a227;--gold-l:#e8c84a;--gold-d:#7a6218;
-  --blood:#7a1515;--blood-l:#b02020;
-  --jade:#1e5c40;--jade-l:#3a9968;
-  --ink:#08070a;--paper:#f0e8d8;
-}
-html,body{height:100%;background:var(--ink);color:var(--paper);font-family:Georgia,serif;overflow-x:hidden}
-button{cursor:pointer;font-family:inherit;-webkit-appearance:none}
-input,textarea,select{font-family:Georgia,serif;-webkit-appearance:none}
-img{display:block}
-
-/* scrollbar */
-::-webkit-scrollbar{width:4px;height:4px}
-::-webkit-scrollbar-track{background:rgba(8,7,10,0.5)}
-::-webkit-scrollbar-thumb{background:rgba(201,162,39,0.3);border-radius:2px}
-
-/* hex bg */
-body::before{
-  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='0.25' opacity='0.05'%3E%3Cpolygon points='30,2 58,17 58,47 30,62 2,47 2,17'/%3E%3Cpolygon points='30,52 58,67 58,97 30,112 2,97 2,67'/%3E%3C/g%3E%3C/svg%3E");
-  background-size:60px 104px;
-}
-
-/* ── SCREENS ── */
-.screen{display:none;position:relative;z-index:1;min-height:100vh}
-.screen.active{display:flex;flex-direction:column}
-
-/* ── LOADING ── */
-#screen-loading{align-items:center;justify-content:center}
-.loading-glyph{
-  width:72px;height:72px;border-radius:50%;border:1px solid rgba(201,162,39,0.4);
-  display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 20px;
-  background:radial-gradient(circle,rgba(201,162,39,0.1),transparent 70%);
-  animation:breathe 3s ease-in-out infinite;
-}
-@keyframes breathe{0%,100%{box-shadow:0 0 20px rgba(201,162,39,0.15)}50%{box-shadow:0 0 50px rgba(201,162,39,0.4)}}
-
-/* ── AUTH ── */
-#screen-auth{align-items:center;justify-content:center;padding:20px}
-.auth-box{width:100%;max-width:400px;background:rgba(24,24,27,0.97);border:1px solid rgba(120,53,15,0.25);border-radius:4px;padding:28px}
-.auth-logo{text-align:center;margin-bottom:28px}
-.auth-title{font-family:'Cinzel Decorative',serif;font-size:22px;color:var(--gold);letter-spacing:3px}
-.auth-sub{font-family:'Cinzel',serif;font-size:9px;letter-spacing:5px;color:rgba(201,162,39,0.5);margin-top:5px;text-transform:uppercase}
-.auth-tabs{display:flex;margin-bottom:20px;border-bottom:1px solid rgba(120,53,15,0.2)}
-.auth-tab{flex:1;padding:10px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;background:transparent;border:none;border-bottom:2px solid transparent;color:rgba(240,232,216,0.4);transition:all .2s}
-.auth-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
-.form-group{margin-bottom:14px}
-.form-label{display:block;font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(240,232,216,0.4);margin-bottom:5px}
-.form-input{width:100%;padding:10px 12px;background:rgba(24,24,27,0.8);border:1px solid rgba(120,53,15,0.25);border-radius:2px;color:var(--paper);font-size:15px;outline:none;transition:border-color .2s}
-.form-input:focus{border-color:rgba(180,83,9,0.5)}
-.form-input::placeholder{color:rgba(240,232,216,0.2)}
-.btn{display:block;width:100%;padding:12px;border-radius:2px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;transition:all .2s;cursor:pointer;min-height:44px;border:1px solid}
-.btn-gold{background:rgba(120,53,15,0.2);border-color:rgba(180,83,9,0.4);color:var(--gold)}
-.btn-gold:hover{background:rgba(120,53,15,0.35)}
-.btn-blood{background:rgba(127,29,29,0.2);border-color:rgba(153,27,27,0.4);color:rgb(248,113,113)}
-.btn-blood:hover{background:rgba(127,29,29,0.35)}
-.btn-ghost{background:rgba(39,39,42,0.3);border-color:rgba(63,63,70,0.3);color:rgb(161,161,170)}
-.btn-ghost:hover{background:rgba(39,39,42,0.5)}
-.btn-jade{background:rgba(6,78,59,0.2);border-color:rgba(6,95,70,0.4);color:rgb(52,211,153)}
-.btn-jade:hover{background:rgba(6,78,59,0.35)}
-.btn-sm{width:auto;padding:8px 14px;font-size:9px}
-.btn-xs{width:auto;padding:5px 10px;font-size:8px;min-height:32px}
-.error-msg{padding:8px 12px;background:rgba(127,29,29,0.2);border:1px solid rgba(153,27,27,0.3);border-radius:2px;color:rgb(248,113,113);font-size:12px;font-family:'Cinzel',serif;margin-bottom:12px}
-.success-msg{padding:8px 12px;background:rgba(6,78,59,0.2);border:1px solid rgba(6,95,70,0.3);border-radius:2px;color:rgb(52,211,153);font-size:12px;font-family:'Cinzel',serif;margin-bottom:12px}
-
-/* ── HEADER ── */
-.site-header{
-  position:sticky;top:0;z-index:90;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:10px 16px;
-  backdrop-filter:blur(12px);
-}
-.header-player{background:rgba(8,7,10,0.9);border-bottom:1px solid rgba(120,53,15,0.2)}
-.header-dm{background:rgba(8,5,5,0.92);border-bottom:1px solid rgba(127,29,29,0.3)}
-.header-brand{display:flex;align-items:center;gap:10px}
-.brand-orb{
-  width:34px;height:34px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;font-size:15px;border:1px solid;flex-shrink:0;
-}
-.orb-gold{border-color:rgba(180,83,9,0.4);background:radial-gradient(circle,rgba(201,162,39,0.1),transparent);animation:breathe 4s ease-in-out infinite}
-.orb-blood{border-color:rgba(153,27,27,0.4);background:radial-gradient(circle,rgba(122,21,21,0.12),transparent)}
-.brand-name{font-family:'Cinzel Decorative',serif;font-size:12px;color:var(--gold)}
-.brand-sub{font-family:'Cinzel',serif;font-size:7px;letter-spacing:3px;color:rgba(201,162,39,0.4);text-transform:uppercase}
-.header-dm .brand-name{color:rgb(248,113,113)}
-.header-right{display:flex;align-items:center;gap:8px}
-.user-chip{font-family:'Cinzel',serif;font-size:9px;color:rgba(240,232,216,0.4);display:none}
-@media(min-width:480px){.user-chip{display:block}}
-
-/* ── TAB NAV ── */
-.tab-nav{
-  display:flex;overflow-x:auto;scrollbar-width:none;
-  position:sticky;top:55px;z-index:80;backdrop-filter:blur(10px);
-}
-.tab-nav::-webkit-scrollbar{display:none}
-.nav-player{background:rgba(8,7,10,0.8);border-bottom:1px solid rgba(120,53,15,0.12)}
-.nav-dm{background:rgba(8,5,5,0.85);border-bottom:1px solid rgba(127,29,29,0.18)}
-.tab-btn{
-  flex-shrink:0;padding:11px 16px;
-  font-family:'Cinzel',serif;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
-  background:transparent;border:none;border-bottom:2px solid transparent;
-  color:rgba(240,232,216,0.35);white-space:nowrap;transition:all .2s;
-}
-.tab-btn:hover{color:rgba(240,232,216,0.7)}
-.nav-player .tab-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
-.nav-dm .tab-btn.active{color:rgb(248,113,113);border-bottom-color:rgb(248,113,113)}
-
-/* ── CONTENT ── */
-.content{flex:1;padding:16px;max-width:1200px;margin:0 auto;width:100%}
-.tab-panel{display:none;animation:fadeIn .25s ease}
-.tab-panel.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-
-/* ── PANELS & CARDS ── */
-.panel{background:rgba(24,24,27,0.96);border:1px solid rgba(120,53,15,0.15);border-radius:3px;padding:16px;position:relative;overflow:hidden}
-.panel::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,162,39,0.025),transparent 55%);pointer-events:none}
-.panel-dm{background:rgba(24,10,10,0.97);border:1px solid rgba(127,29,29,0.18)}
-.panel-dm::before{background:linear-gradient(135deg,rgba(122,21,21,0.04),transparent 55%)}
-.panel-title{font-family:'Cinzel',serif;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(201,162,39,0.6);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(120,53,15,0.12)}
-.panel-title-dm{color:rgba(220,80,80,0.6);border-bottom-color:rgba(127,29,29,0.15)}
-
-.card{background:rgba(24,24,27,0.96);border:1px solid rgba(120,53,15,0.18);border-radius:3px;padding:14px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
-.card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,162,39,0.025),transparent 55%);pointer-events:none}
-.card:hover{transform:translateY(-2px);border-color:rgba(180,83,9,0.35)}
-.card-dm{background:rgba(24,10,10,0.97);border-color:rgba(127,29,29,0.18)}
-.card-dm:hover{border-color:rgba(153,27,27,0.38)}
-.card-name{font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:var(--paper);margin-bottom:6px;line-height:1.3}
-.card-desc{font-size:13px;color:rgba(240,232,216,0.55);line-height:1.6;margin-bottom:6px}
-.card-effect{padding:6px 10px;background:rgba(201,162,39,0.04);border-left:2px solid rgba(180,83,9,0.3);font-size:12px;font-style:italic;color:rgba(240,232,216,0.7);line-height:1.5}
-.card-flair{font-size:10px;font-style:italic;color:rgba(201,162,39,0.45);text-align:right;margin-top:6px}
-.card-secret{margin-top:8px;padding:8px 10px;background:rgba(127,29,29,0.08);border:1px solid rgba(127,29,29,0.22);border-left:3px solid rgb(176,32,32);border-radius:2px}
-.card-secret-title{font-family:'Cinzel',serif;font-size:8px;letter-spacing:2px;color:rgb(176,32,32);margin-bottom:4px}
-.card-secret-text{font-size:12px;color:rgba(240,232,216,0.6);line-height:1.5}
-
-/* ── TAGS ── */
-.tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
-.tag{display:inline-flex;align-items:center;padding:1px 6px;font-family:'Cinzel',serif;font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:1px solid;border-radius:2px}
-.tag-d{color:#888;border-color:rgba(100,100,100,0.3);background:rgba(100,100,100,0.1)}
-.tag-c{color:#5dba5d;border-color:rgba(45,138,45,0.3);background:rgba(45,138,45,0.1)}
-.tag-b{color:#5ba0d8;border-color:rgba(26,95,160,0.3);background:rgba(26,95,160,0.1)}
-.tag-a{color:#b07ada;border-color:rgba(122,58,173,0.3);background:rgba(122,58,173,0.1)}
-.tag-s{color:var(--gold);border-color:rgba(201,162,39,0.35);background:rgba(201,162,39,0.1)}
-.tag-ss{color:#e07060;border-color:rgba(192,57,43,0.3);background:rgba(192,57,43,0.1)}
-.tag-blue{color:#7aabda;border-color:rgba(30,80,160,0.3);background:rgba(30,80,160,0.1)}
-.tag-purple{color:#c09ada;border-color:rgba(100,30,160,0.3);background:rgba(100,30,160,0.1)}
-.tag-gold{color:var(--gold);border-color:rgba(201,162,39,0.35);background:rgba(201,162,39,0.1)}
-.tag-red{color:#e07060;border-color:rgba(180,20,20,0.3);background:rgba(180,20,20,0.1)}
-.tag-type{color:#d48080;border-color:rgba(139,26,26,0.3);background:rgba(139,26,26,0.1)}
-.tag-armor{color:#7ac9a8;border-color:rgba(45,106,79,0.3);background:rgba(45,106,79,0.1)}
-.tag-pill{color:#c09ada;border-color:rgba(74,26,107,0.3);background:rgba(74,26,107,0.1)}
-.tag-art{color:#d4af5a;border-color:rgba(201,162,39,0.25);background:rgba(201,162,39,0.08)}
-.tag-mat{color:#9ad8b8;border-color:rgba(45,106,79,0.22);background:rgba(45,106,79,0.08)}
-.tag-qi{color:#7aabda;border-color:rgba(26,95,160,0.28);background:rgba(26,95,160,0.08)}
-.tag-soul{color:#c09ada;border-color:rgba(74,26,107,0.28);background:rgba(74,26,107,0.08)}
-.tag-mythic{color:#e07080;border-color:rgba(139,26,26,0.28);background:rgba(139,26,26,0.08)}
-.tag-cult{color:#7ac9a8;border-color:rgba(45,106,79,0.28);background:rgba(45,106,79,0.08)}
-.tag-divine{color:#e8c84a;border-color:rgba(201,162,39,0.42);background:rgba(201,162,39,0.15)}
-.tag-elem{color:#7aabda;border-color:rgba(26,95,160,0.28);background:rgba(26,95,160,0.08)}
-.tag-lesser{color:#9ad8b8;border-color:rgba(45,106,79,0.22);background:rgba(45,106,79,0.08)}
-
-/* ── STAT ROW ── */
-.stat-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(39,39,42,0.4)}
-.stat-l{font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;color:rgb(113,113,122)}
-.stat-v{font-family:'Cinzel',serif;font-size:11px;font-weight:700;color:rgb(252,211,77)}
-
-/* ── BAR ── */
-.bar-wrap{margin-top:3px}
-.bar-info{display:flex;justify-content:space-between;font-family:'Cinzel',serif;font-size:8px;color:rgba(240,232,216,0.3);margin-bottom:3px}
-.bar{height:4px;background:rgba(39,39,42,0.6);border-radius:99px;overflow:hidden}
-.bar-fill{height:100%;border-radius:99px;transition:width .4s ease}
-.bar-hp{background:linear-gradient(90deg,#7a1515,#b02020)}
-.bar-qi{background:linear-gradient(90deg,#1a5fa0,#5ba0d8)}
-.bar-soul{background:linear-gradient(90deg,#4a1a6b,#b07ada)}
-.bar-gold2{background:linear-gradient(90deg,var(--gold-d),var(--gold))}
-
-/* ── GRID LAYOUTS ── */
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-.grid-cards-sm{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
-@media(max-width:600px){
-  .grid-2,.grid-3{grid-template-columns:1fr}
-  .grid-cards{grid-template-columns:1fr}
-  .grid-cards-sm{grid-template-columns:1fr 1fr}
-}
-@media(max-width:360px){.grid-cards-sm{grid-template-columns:1fr}}
-
-/* ── SECTION HEADER ── */
-.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.sec-title{font-family:'Cinzel Decorative',serif;font-size:16px;font-weight:700;color:var(--gold);text-shadow:0 0 18px rgba(201,162,39,0.3);white-space:nowrap}
-.sec-title-dm{color:rgb(248,113,113);text-shadow:0 0 18px rgba(176,32,32,0.3)}
-.sec-line{flex:1;height:1px;background:linear-gradient(90deg,rgba(201,162,39,0.25),transparent)}
-.sec-line-dm{background:linear-gradient(90deg,rgba(176,32,32,0.25),transparent)}
-.sec-count{font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:rgba(240,232,216,0.25);white-space:nowrap}
-
-/* ── FILTER BAR ── */
-.filter-bar{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
-.search-input{flex:1;min-width:150px;padding:9px 12px;background:rgba(24,24,27,0.8);border:1px solid rgba(120,53,15,0.22);border-radius:2px;color:var(--paper);font-size:14px;outline:none;transition:border-color .2s}
-.search-input:focus{border-color:rgba(180,83,9,0.45)}
-.search-input::placeholder{color:rgba(240,232,216,0.2)}
-.f-btn{padding:7px 12px;font-family:'Cinzel',serif;font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;background:rgba(39,39,42,0.3);border:1px solid rgba(63,63,70,0.3);color:rgba(240,232,216,0.35);border-radius:2px;white-space:nowrap;transition:all .2s;min-height:36px}
-.f-btn:hover,.f-btn.on{background:rgba(120,53,15,0.15);border-color:rgba(180,83,9,0.4);color:var(--gold)}
-.f-btn-dm:hover,.f-btn-dm.on{background:rgba(127,29,29,0.15);border-color:rgba(153,27,27,0.4);color:rgb(248,113,113)}
-
-/* ── ABILITY SCORES ── */
-.ability-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
-@media(max-width:400px){.ability-grid{grid-template-columns:repeat(3,1fr)}}
-.ability-box{text-align:center;padding:8px 4px;background:rgba(39,39,42,0.4);border:1px solid rgba(63,63,70,0.3);border-radius:2px}
-.ability-label{font-family:'Cinzel',serif;font-size:7px;color:rgba(240,232,216,0.4);letter-spacing:1px;text-transform:uppercase}
-.ability-score{font-family:'Cinzel',serif;font-size:16px;font-weight:700;color:rgb(252,211,77);line-height:1.2}
-.ability-mod{font-family:'Cinzel',serif;font-size:9px;color:rgba(201,162,39,0.6)}
-
-/* ── CULT RING ── */
-.cult-center{text-align:center;padding:12px 0}
-.cult-ring{
-  width:76px;height:76px;border-radius:50%;margin:0 auto 10px;
-  border:1px solid rgba(201,162,39,0.28);
-  display:flex;align-items:center;justify-content:center;font-size:30px;
-  background:radial-gradient(circle,rgba(201,162,39,0.08),transparent 70%);
-  animation:breathe 5s ease-in-out infinite;
-}
-.cult-realm{font-family:'Cinzel Decorative',serif;font-size:18px;color:var(--gold)}
-.cult-stage{font-family:'Cinzel',serif;font-size:8px;letter-spacing:3px;color:rgba(201,162,39,0.45);margin-top:3px;text-transform:uppercase}
-
-/* ── MAP ── */
-#map-wrap{position:relative;background:rgba(24,24,27,0.6);border:1px solid rgba(120,53,15,0.18);border-radius:3px;overflow:hidden;min-height:260px}
-#map-wrap img{width:100%;display:block;user-select:none;pointer-events:none}
-#map-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center}
-.pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:10}
-.pin-icon{font-size:22px;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.9))}
-.pin-label{font-family:'Cinzel',serif;font-size:8px;color:rgb(252,211,77);background:rgba(8,7,10,0.85);padding:1px 5px;border-radius:2px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis;margin-top:2px;border:1px solid rgba(120,53,15,0.25)}
-.pin-tooltip{display:none;position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:rgba(8,7,10,0.95);border:1px solid rgba(120,53,15,0.3);border-radius:2px;padding:5px 8px;font-size:11px;color:rgba(240,232,216,0.75);white-space:normal;max-width:180px;line-height:1.4;z-index:20;pointer-events:none}
-.pin:hover .pin-tooltip{display:block}
-
-/* ── INITIATIVE TABLE ── */
-.init-table{width:100%;border-collapse:collapse;font-size:13px}
-.init-table th{font-family:'Cinzel',serif;font-size:7px;letter-spacing:2px;text-transform:uppercase;color:rgba(240,232,216,0.3);padding:7px 10px;text-align:left;border-bottom:1px solid rgba(127,29,29,0.2)}
-.init-table td{padding:7px 10px;border-bottom:1px solid rgba(39,39,42,0.3)}
-.init-table tr:hover td{background:rgba(127,29,29,0.04)}
-.init-active td{background:rgba(127,29,29,0.1)!important;border-left:3px solid rgb(176,32,32)}
-.init-val{font-family:'Cinzel',serif;font-size:16px;font-weight:700;color:rgb(248,113,113)}
-.hp-text{font-family:'Cinzel',serif;font-size:11px;color:rgb(52,211,153);font-weight:600}
-
-/* ── ROUND BANNER ── */
-.round-banner{display:flex;align-items:center;gap:14px;padding:10px 14px;background:rgba(127,29,29,0.1);border:1px solid rgba(127,29,29,0.22);border-radius:3px;margin-bottom:12px;flex-wrap:wrap;gap:8px}
-.round-label{font-family:'Cinzel',serif;font-size:7px;letter-spacing:3px;color:rgba(240,232,216,0.3);text-transform:uppercase}
-.round-num{font-family:'Cinzel Decorative',serif;font-size:22px;color:rgb(248,113,113);line-height:1}
-.round-turn{font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:rgba(240,232,216,0.3)}
-.round-turn span{color:rgb(248,113,113)}
-.round-acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
-
-/* ── NPC GRID ── */
-.npc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-.npc-card{background:rgba(24,10,10,0.97);border:1px solid rgba(127,29,29,0.15);border-radius:3px;padding:12px 10px;text-align:center;cursor:pointer;transition:all .2s}
-.npc-card:hover{background:rgba(127,29,29,0.08);border-color:rgba(153,27,27,0.32);transform:translateY(-2px)}
-.npc-portrait{width:60px;height:60px;border-radius:50%;margin:0 auto 8px;border:2px solid rgba(127,29,29,0.28);overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(122,21,21,0.1),rgba(8,5,5,0.8));font-size:24px}
-.npc-portrait img{width:100%;height:100%;object-fit:cover;object-position:top}
-.npc-name{font-family:'Cinzel',serif;font-size:9px;font-weight:700;color:var(--paper);margin-bottom:2px}
-.npc-title{font-size:9px;color:rgba(220,80,80,0.75);font-style:italic}
-.npc-faction{font-family:'Cinzel',serif;font-size:7px;letter-spacing:1.5px;color:rgba(240,232,216,0.25);margin-top:3px;text-transform:uppercase}
-
-/* ── CHIP STATUS ── */
-.chip{display:inline-flex;align-items:center;padding:2px 6px;font-family:'Cinzel',serif;font-size:8px;font-weight:700;letter-spacing:1px;border:1px solid;border-radius:2px}
-.chip-ok{background:rgba(6,78,59,0.15);color:rgb(52,211,153);border-color:rgba(6,95,70,0.3)}
-.chip-hurt{background:rgba(120,53,15,0.15);color:var(--gold);border-color:rgba(180,83,9,0.3)}
-.chip-crit{background:rgba(127,29,29,0.18);color:rgb(248,113,113);border-color:rgba(153,27,27,0.3)}
-.chip-dead{background:rgba(30,30,30,0.35);color:#555;border-color:rgba(60,60,60,0.28)}
-
-/* ── ENCOUNTER ── */
-.diff-bar{padding:10px 14px;border-radius:3px;text-align:center;font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:2px;margin-top:10px;border:1px solid}
-.diff-trivial{color:#777;border-color:rgba(100,100,100,0.2);background:rgba(100,100,100,0.08)}
-.diff-easy{color:rgb(52,211,153);border-color:rgba(6,78,59,0.3);background:rgba(6,78,59,0.1)}
-.diff-medium{color:var(--gold);border-color:rgba(180,83,9,0.3);background:rgba(120,53,15,0.1)}
-.diff-hard{color:rgb(248,113,113);border-color:rgba(153,27,27,0.3);background:rgba(127,29,29,0.1)}
-.diff-deadly{color:#ff4040;border-color:rgba(200,20,20,0.5);background:rgba(80,10,10,0.25);animation:dread 1.5s ease-in-out infinite}
-@keyframes dread{0%,100%{box-shadow:0 0 8px rgba(180,20,20,0.2)}50%{box-shadow:0 0 22px rgba(180,20,20,0.4)}}
-
-/* ── ALCHEMY ── */
-.ing-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;font-family:'Cinzel',serif;font-size:8px;font-weight:700;letter-spacing:1px;border:1px solid;border-radius:2px;margin:2px}
-.ing-have{color:rgb(52,211,153);border-color:rgba(6,95,70,0.3);background:rgba(6,78,59,0.12)}
-.ing-miss{color:rgb(248,113,113);border-color:rgba(153,27,27,0.3);background:rgba(127,29,29,0.12)}
-
-/* ── CAMPAIGN LIST ── */
-.camp-card{background:rgba(24,24,27,0.96);border:1px solid rgba(120,53,15,0.18);border-radius:3px;padding:14px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.camp-card:hover{border-color:rgba(180,83,9,0.35);background:rgba(120,53,15,0.06);transform:translateY(-1px)}
-
-/* ── MISC ── */
-.mb-3{margin-bottom:12px}.mb-4{margin-bottom:16px}.mt-3{margin-top:12px}.mt-4{margin-top:16px}
-.text-gold{color:var(--gold)}.text-blood{color:rgb(176,32,32)}.text-jade{color:rgb(52,211,153)}
-.text-muted{color:rgba(240,232,216,0.4)}.text-xs{font-size:12px}.text-sm{font-size:13px}
-.font-cinzel{font-family:'Cinzel',serif}.italic{font-style:italic}
-.flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}
-.gap-2{gap:8px}.gap-1{gap:4px}.flex-wrap{flex-wrap:wrap}.flex-1{flex:1}
-.w-full{width:100%}.hidden{display:none!important}
-.ornament{text-align:center;color:rgba(201,162,39,0.22);letter-spacing:10px;margin:14px 0;font-size:12px}
-.spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(201,162,39,0.3);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* ── MODAL ── */
-.modal-bg{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.75);align-items:center;justify-content:center;padding:16px}
-.modal-bg.open{display:flex}
-.modal-box{background:rgba(18,14,10,0.99);border:1px solid rgba(120,53,15,0.28);border-radius:4px;padding:22px;width:100%;max-width:380px}
-.modal-title{font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
-.icon-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.icon-opt{font-size:22px;padding:4px;border-radius:2px;border:2px solid transparent;cursor:pointer;transition:all .2s}
-.icon-opt:hover,.icon-opt.sel{border-color:rgba(180,83,9,0.5);background:rgba(120,53,15,0.15)}
-.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
-
-/* ── TEXTAREA ── */
-.dao-textarea{width:100%;padding:10px 12px;background:rgba(24,24,27,0.8);border:1px solid rgba(120,53,15,0.22);border-radius:2px;color:var(--paper);font-size:14px;line-height:1.6;outline:none;resize:vertical;transition:border-color .2s;min-height:120px}
-.dao-textarea:focus{border-color:rgba(180,83,9,0.45)}
-
-/* ── SELECT ── */
-.dao-select{width:100%;padding:9px 12px;background:rgba(24,24,27,0.8);border:1px solid rgba(120,53,15,0.22);border-radius:2px;color:var(--paper);font-family:'Cinzel',serif;font-size:11px;outline:none;transition:border-color .2s;cursor:pointer}
-.dao-select:focus{border-color:rgba(180,83,9,0.45)}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<!-- LOADING -->
-<div id="screen-loading" class="screen active">
-  <div style="text-align:center">
-    <div class="loading-glyph">☯</div>
-    <div style="font-family:'Cinzel Decorative',serif;font-size:20px;color:var(--gold);letter-spacing:3px">Dao Chronicle</div>
-    <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:5px;color:rgba(201,162,39,0.4);margin-top:6px;text-transform:uppercase">Entering the Chronicle...</div>
+<div id="app-header">
+  <div class="header-title">⚡ Dao Chronicle</div>
+  <div class="char-switcher" id="charSwitcher">
+    <!-- populated by JS -->
+    <button class="btn-add-char admin-only" onclick="openAddCharModal()" title="Add Character">＋</button>
+    <button class="btn-add-char" onclick="openModal('modal-settings')" title="Settings" style="font-size:0.9rem;">⚙</button>
   </div>
 </div>
 
-<!-- AUTH -->
-<div id="screen-auth" class="screen">
-  <div class="auth-box">
-    <div class="auth-logo">
-      <div class="loading-glyph" style="margin-bottom:14px">☯</div>
-      <div class="auth-title">Dao Chronicle</div>
-      <div class="auth-sub">Campaign Sanctum</div>
-    </div>
-    <div id="auth-error" class="error-msg hidden"></div>
-    <div id="auth-success" class="success-msg hidden"></div>
-    <div class="auth-tabs">
-      <button class="auth-tab active" onclick="showAuthTab('login')">Login</button>
-      <button class="auth-tab" onclick="showAuthTab('register')">Register</button>
-    </div>
-    <!-- Login -->
-    <div id="auth-login">
-      <div class="form-group">
-        <label class="form-label">Email</label>
-        <input id="login-email" class="form-input" type="email" placeholder="cultivator@dao.com">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Password</label>
-        <input id="login-pw" class="form-input" type="password" placeholder="••••••••">
-      </div>
-      <button class="btn btn-gold" onclick="doLogin()">Enter the Chronicle</button>
-    </div>
-    <!-- Register -->
-    <div id="auth-register" class="hidden">
-      <div class="form-group">
-        <label class="form-label">Username</label>
-        <input id="reg-username" class="form-input" type="text" placeholder="WeiLiangming">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Email</label>
-        <input id="reg-email" class="form-input" type="email" placeholder="cultivator@dao.com">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Password (min 8 chars)</label>
-        <input id="reg-pw" class="form-input" type="password" placeholder="••••••••">
-      </div>
-      <button class="btn btn-gold" onclick="doRegister()">Begin the Journey</button>
-    </div>
-  </div>
+<div id="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('character',this)">
+    <span class="tab-icon">☯</span><span data-i18n="tab_character">Character</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('stats',this)">
+    <span class="tab-icon">📊</span><span data-i18n="tab_stats">Stats</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('map',this)">
+    <span class="tab-icon">🗺</span><span data-i18n="tab_map">Map</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('combat',this)">
+    <span class="tab-icon">⚔</span><span data-i18n="tab_combat">Combat</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('inventory',this)">
+    <span class="tab-icon">🎒</span><span data-i18n="tab_inventory">Inventory</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('lore',this)">
+    <span class="tab-icon">📜</span>Lore
+  </button>
+  <button class="tab-btn" onclick="switchTab('shop',this)">
+    <span class="tab-icon">🏪</span>Shop
+  </button>
+  <button class="tab-btn" onclick="switchTab('alchemy',this)">
+    <span class="tab-icon">⚗</span>Alchemy
+  </button>
 </div>
 
-<!-- CAMPAIGN LIST (player home) -->
-<div id="screen-campaigns" class="screen">
-  <header class="site-header header-player">
-    <div class="header-brand">
-      <div class="brand-orb orb-gold">⚔</div>
-      <div><div class="brand-name">Dao Chronicle</div><div class="brand-sub">Player Hub</div></div>
+<div id="main-content">
+
+  <!-- ===================== CHARACTER TAB ===================== -->
+  <div class="tab-panel active" id="tab-character">
+
+    <!-- Character sub-tabs -->
+    <div class="char-sub-tabs">
+      <button class="char-sub-tab-btn active" onclick="switchCharSubTab('overview', this)">☯ Overview</button>
+      <button class="char-sub-tab-btn" onclick="switchCharSubTab('dao', this)">∞ Dao</button>
     </div>
-    <div class="header-right">
-      <span class="user-chip" id="hub-username"></span>
-      <button class="btn btn-ghost btn-xs" onclick="doLogout()">Sign Out</button>
+
+    <!-- Overview sub-panel -->
+    <div class="char-sub-panel active" id="char-sub-overview">
+
+    <div class="panel" id="cultivation-panel">
+      <div class="panel-title">⚡ <span data-i18n="panel_cultivation">Cultivation</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="cultivation-display" style="border-color:rgba(6,182,212,0.3);background:linear-gradient(135deg,rgba(6,182,212,0.06),rgba(6,182,212,0.02));">
+          <div style="font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.2em;color:var(--qi-light);margin-bottom:6px;text-transform:uppercase;">Qi Cultivation</div>
+          <div class="cultivation-stage" id="disp-qi-stage" style="color:var(--qi-light);text-shadow:0 0 20px rgba(6,182,212,0.5);">Mortal</div>
+          <div class="cultivation-sublevel" id="disp-qi-sublevel" style="color:var(--qi);">Early Stage · Lv. 1</div>
+          <div class="power-bar-group" style="margin-top:10px;max-width:100%;">
+            <div class="power-bar-label">
+              <span style="color:var(--qi-light)">Qi Power</span>
+              <span id="qi-val-disp" style="color:var(--text-dim)">0</span>
+            </div>
+            <div class="power-bar-track"><div class="power-bar-fill qi" id="qi-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="cultivation-display" style="border-color:rgba(139,92,246,0.3);background:linear-gradient(135deg,rgba(139,92,246,0.06),rgba(139,92,246,0.02));">
+          <div style="font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.2em;color:var(--soul-light);margin-bottom:6px;text-transform:uppercase;">Soul Cultivation</div>
+          <div class="cultivation-stage" id="disp-soul-stage">Mortal</div>
+          <div class="cultivation-sublevel" id="disp-soul-sublevel">Early Stage · Lv. 1</div>
+          <div class="power-bar-group" style="margin-top:10px;max-width:100%;">
+            <div class="power-bar-label">
+              <span style="color:var(--soul-light)">Soul Power</span>
+              <span id="soul-val-disp" style="color:var(--text-dim)">0</span>
+            </div>
+            <div class="power-bar-track"><div class="power-bar-fill soul" id="soul-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
     </div>
-  </header>
-  <div class="content" style="max-width:600px">
-    <div class="sec-head mb-4">
-      <div class="sec-title">Your Campaigns</div>
-      <div class="sec-line"></div>
+
+    <div class="panel admin-only">
+      <div class="panel-title">✦ <span data-i18n="panel_identity">Identity</span></div>
+      <div class="form-row">
+        <div class="form-field">
+          <label data-i18n="lbl_charname">Character Name</label>
+          <input type="text" id="char-name" placeholder="Enter name..." oninput="saveChar()">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+        <div style="background:rgba(6,182,212,0.04);border:1px solid rgba(6,182,212,0.2);border-radius:8px;padding:14px;">
+          <div style="font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.15em;color:var(--qi-light);text-transform:uppercase;margin-bottom:10px;">⚡ <span data-i18n="lbl_qi_cult">Qi Cultivation</span></div>
+          <div class="form-field" style="margin-bottom:10px;">
+            <label data-i18n="lbl_stage">Stage</label>
+            <select id="qi-stage" onchange="saveChar(); updateCultDisplay()">
+              <option>Mortal</option><option>Beginner</option><option>Veteran</option>
+              <option>Master</option><option>Expert</option><option>Sage</option>
+              <option>Lord</option><option>Monarch</option><option>Immortal</option>
+              <option>Saint</option><option>Earth God</option><option>Sky God</option>
+              <option>Dao Completion</option>
+            </select>
+          </div>
+          <div class="form-field" style="margin-bottom:10px;">
+            <label data-i18n="lbl_sublevel">Sub-Level</label>
+            <select id="qi-sublevel" onchange="saveChar(); updateCultDisplay()">
+              <option>Early</option><option>Mid</option><option>Late</option><option>Peak</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label data-i18n="lbl_qipower">Qi Power</label>
+            <input type="number" id="char-qi" min="0" max="10000" value="100" oninput="saveChar(); updateCultDisplay()">
+          </div>
+        </div>
+        <div style="background:rgba(139,92,246,0.04);border:1px solid rgba(139,92,246,0.2);border-radius:8px;padding:14px;">
+          <div style="font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.15em;color:var(--soul-light);text-transform:uppercase;margin-bottom:10px;">💜 <span data-i18n="lbl_soul_cult">Soul Cultivation</span></div>
+          <div class="form-field" style="margin-bottom:10px;">
+            <label data-i18n="lbl_stage">Stage</label>
+            <select id="soul-stage" onchange="saveChar(); updateCultDisplay()">
+              <option>Mortal</option><option>Beginner</option><option>Veteran</option>
+              <option>Master</option><option>Expert</option><option>Sage</option>
+              <option>Lord</option><option>Monarch</option><option>Immortal</option>
+              <option>Saint</option><option>Earth God</option><option>Sky God</option>
+              <option>Dao Completion</option>
+            </select>
+          </div>
+          <div class="form-field" style="margin-bottom:10px;">
+            <label data-i18n="lbl_sublevel">Sub-Level</label>
+            <select id="soul-sublevel" onchange="saveChar(); updateCultDisplay()">
+              <option>Early</option><option>Mid</option><option>Late</option><option>Peak</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label data-i18n="lbl_soulpower">Soul Power</label>
+            <input type="number" id="char-soul" min="0" max="10000" value="100" oninput="saveChar(); updateCultDisplay()">
+          </div>
+        </div>
+      </div>
     </div>
-    <div id="camp-list" class="mb-4"></div>
-    <!-- Join -->
+
+    <div class="panel admin-only">
+      <div class="panel-title">⚙ <span data-i18n="panel_corestats">Core Stats (Base Values)</span></div>
+      <p style="font-size:0.8rem;color:var(--text-dim);font-style:italic;margin-bottom:12px;">Base values — Qi Strength, Qi Defense, Soul Strength &amp; Soul Defense are derived in the Stats tab.</p>
+      <div class="form-row" style="gap:12px;">
+        <div class="form-field"><label data-i18n="lbl_str">Strength</label><input type="number" id="core-str" value="10" min="1" oninput="saveChar(); recalcStats()"></div>
+        <div class="form-field"><label data-i18n="lbl_agi">Agility</label><input type="number" id="core-agi" value="10" min="1" oninput="saveChar(); recalcStats()"></div>
+      </div>
+      <div class="form-row" style="gap:12px;">
+        <div class="form-field"><label data-i18n="lbl_end">Endurance</label><input type="number" id="core-end" value="10" min="1" oninput="saveChar(); recalcStats()"></div>
+        <div class="form-field"><label data-i18n="lbl_int">Intelligence</label><input type="number" id="core-int" value="10" min="1" oninput="saveChar(); recalcStats()"></div>
+      </div>
+    </div>
+
     <div class="panel">
-      <div class="panel-title">✦ Join Campaign</div>
-      <div class="flex gap-2">
-        <input id="join-code" class="form-input flex-1" placeholder="Invite code...">
-        <button class="btn btn-gold btn-sm" onclick="joinCampaign()">Join</button>
-      </div>
-      <div id="join-msg" class="hidden mt-3" style="font-family:'Cinzel',serif;font-size:11px"></div>
-    </div>
-  </div>
-</div>
-
-<!-- PLAYER APP -->
-<div id="screen-player" class="screen">
-  <header class="site-header header-player">
-    <div class="header-brand">
-      <div class="brand-orb orb-gold">☯</div>
-      <div><div class="brand-name" id="p-camp-name">Campaign</div><div class="brand-sub" id="p-char-name">Character</div></div>
-    </div>
-    <div class="header-right">
-      <button class="btn btn-ghost btn-xs" onclick="showScreen('screen-campaigns')">← Back</button>
-      <button class="btn btn-ghost btn-xs" onclick="doLogout()">Out</button>
-    </div>
-  </header>
-  <nav class="tab-nav nav-player" id="player-nav">
-    <button class="tab-btn active" onclick="pTab('p-character',this)">⚔ Character</button>
-    <button class="tab-btn" onclick="pTab('p-stats',this)">📊 Stats</button>
-    <button class="tab-btn" onclick="pTab('p-skills',this)">✨ Skills</button>
-    <button class="tab-btn" onclick="pTab('p-inventory',this)">📦 Items</button>
-    <button class="tab-btn" onclick="pTab('p-alchemy',this)">⚗️ Alchemy</button>
-    <button class="tab-btn" onclick="pTab('p-companions',this)">🐉 Companions</button>
-    <button class="tab-btn" onclick="pTab('p-map',this)">🗺 Map</button>
-    <button class="tab-btn" onclick="pTab('p-journal',this)">📜 Journal</button>
-  </nav>
-  <div class="content">
-
-    <!-- CHARACTER -->
-    <div id="p-character" class="tab-panel active">
-      <div class="grid-2 mb-3">
-        <div class="panel">
-          <div class="panel-title">✦ Identity</div>
-          <div class="cult-center">
-            <div class="cult-ring">🐉</div>
-            <div class="cult-realm" id="c-realm">Nascent Soul</div>
-            <div class="cult-stage" id="c-stage">Early Stage</div>
-          </div>
-          <div class="stat-row"><span class="stat-l">Name</span><span class="stat-v" id="c-name">—</span></div>
-          <div class="stat-row"><span class="stat-l">Title</span><span class="stat-v" id="c-title">—</span></div>
-          <div class="stat-row"><span class="stat-l">Sect</span><span class="stat-v" id="c-sect">—</span></div>
-          <div class="stat-row"><span class="stat-l">Element</span><span class="stat-v" id="c-element">—</span></div>
-          <div class="stat-row"><span class="stat-l">Karma</span><span class="stat-v" id="c-karma">0</span></div>
-          <div class="ability-grid" id="ability-grid"></div>
+      <div class="panel-title">🔮 <span data-i18n="panel_equipment">Equipment Slots</span></div>
+      <div class="equip-grid" id="equip-grid">
+        <div class="equip-slot" data-slot="weapon" onclick="openEquipSlot('weapon')">
+          <span class="equip-slot-icon">⚔️</span>
+          <span>Weapon</span>
         </div>
-        <div class="panel">
-          <div class="panel-title">✦ Vitals</div>
-          <div class="mb-3">
-            <div class="bar-info"><span>HP</span><span id="c-hp-text">—</span></div>
-            <div class="bar"><div class="bar-fill bar-hp" id="c-hp-bar" style="width:84%"></div></div>
-          </div>
-          <div class="mb-3">
-            <div class="bar-info"><span>Qi Reserve</span><span id="c-qi-text">—</span></div>
-            <div class="bar"><div class="bar-fill bar-qi" id="c-qi-bar" style="width:64%"></div></div>
-          </div>
-          <div class="mb-4">
-            <div class="bar-info"><span>Soul Energy</span><span id="c-soul-text">—</span></div>
-            <div class="bar"><div class="bar-fill bar-soul" id="c-soul-bar" style="width:58%"></div></div>
-          </div>
-          <div class="stat-row"><span class="stat-l">AC</span><span class="stat-v" id="c-ac">—</span></div>
-          <div class="stat-row"><span class="stat-l">Speed</span><span class="stat-v" id="c-speed">—</span></div>
-          <div class="stat-row"><span class="stat-l">Initiative</span><span class="stat-v" id="c-init">—</span></div>
-          <div class="stat-row"><span class="stat-l">Proficiency</span><span class="stat-v" id="c-prof">—</span></div>
-          <div class="stat-row"><span class="stat-l">Level</span><span class="stat-v" id="c-level">—</span></div>
-          <div class="stat-row"><span class="stat-l">Spirit Stones</span><span class="stat-v" id="c-stones">—</span></div>
+        <div class="equip-slot" data-slot="armor" onclick="openEquipSlot('armor')">
+          <span class="equip-slot-icon">🛡️</span>
+          <span>Armor</span>
         </div>
-      </div>
-      <div class="grid-2">
-        <div class="panel">
-          <div class="panel-title">✦ Equipment</div>
-          <div id="c-equipment"><div class="text-muted italic text-sm">No equipment equipped.</div></div>
+        <div class="equip-slot" data-slot="soul" onclick="openEquipSlot('soul')">
+          <span class="equip-slot-icon">💜</span>
+          <span>Soul</span>
         </div>
-        <div class="panel">
-          <div class="panel-title">✦ Quest Log</div>
-          <div id="c-quests"></div>
+        <div class="equip-slot" data-slot="flame" onclick="openEquipSlot('flame')">
+          <span class="equip-slot-icon">🔥</span>
+          <span>Flame</span>
+        </div>
+        <div class="equip-slot" data-slot="core" onclick="openEquipSlot('core')">
+          <span class="equip-slot-icon">⚡</span>
+          <span>Core</span>
         </div>
       </div>
     </div>
 
-    <!-- STATS -->
-    <div id="p-stats" class="tab-panel">
-      <div class="sec-head"><div class="sec-title">Combat Statistics</div><div class="sec-line"></div></div>
-      <div class="grid-3" id="stats-grid"></div>
-    </div>
+    </div><!-- end overview sub-panel -->
 
-    <!-- SKILLS -->
-    <div id="p-skills" class="tab-panel">
-      <div class="sec-head"><div class="sec-title">Skill Codex</div><div class="sec-line"></div><div class="sec-count" id="skill-count"></div></div>
-      <div class="filter-bar">
-        <input class="search-input" id="skill-search" placeholder="Search skills..." oninput="renderSkills()">
-        <button class="f-btn on" onclick="setSkillType('all',this)">All</button>
-        <button class="f-btn" onclick="setSkillType('Qi Skill',this)">Qi</button>
-        <button class="f-btn" onclick="setSkillType('Soul Skill',this)">Soul</button>
-        <button class="f-btn" onclick="setSkillType('Mythic Art',this)">Mythic</button>
-        <button class="f-btn" onclick="setSkillType('Cultivation Technique',this)">Cultivation</button>
-      </div>
-      <div class="grid-cards" id="skills-grid"></div>
-    </div>
-
-    <!-- INVENTORY -->
-    <div id="p-inventory" class="tab-panel">
-      <div class="sec-head"><div class="sec-title">Inventory</div><div class="sec-line"></div><div class="sec-count" id="inv-count"></div></div>
-      <div class="filter-bar">
-        <input class="search-input" id="inv-search" placeholder="Search items..." oninput="renderItems()">
-        <button class="f-btn on" onclick="setItemType('all',this)">All</button>
-        <button class="f-btn" onclick="setItemType('Weapon',this)">Weapons</button>
-        <button class="f-btn" onclick="setItemType('Clothing',this)">Armor</button>
-        <button class="f-btn" onclick="setItemType('Cultivation Pill',this)">Pills</button>
-        <button class="f-btn" onclick="setItemType('Artifact',this)">Artifacts</button>
-        <button class="f-btn" onclick="setItemType('Utility Item',this)">Utility</button>
-        <button class="f-btn" onclick="setItemType('Material',this)">Materials</button>
-      </div>
-      <div class="grid-cards" id="items-grid"></div>
-    </div>
-
-    <!-- ALCHEMY -->
-    <div id="p-alchemy" class="tab-panel">
-      <div class="sec-head"><div class="sec-title">Alchemy Cauldron</div><div class="sec-line"></div></div>
-      <div class="grid-2">
-        <div>
-          <div id="alchemy-result" class="hidden mb-3"></div>
-          <div id="recipes-list"></div>
-        </div>
-        <div class="panel" style="align-self:start;position:sticky;top:110px">
-          <div class="panel-title">🌱 Material Stash</div>
-          <div style="font-size:10px;color:rgba(240,232,216,0.35);font-style:italic;margin-bottom:10px">Adjust quantities then craft</div>
-          <div id="material-stash"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- COMPANIONS -->
-    <div id="p-companions" class="tab-panel">
-      <div class="sec-head"><div class="sec-title">Companion Codex</div><div class="sec-line"></div></div>
-      <div class="filter-bar">
-        <input class="search-input" id="comp-search" placeholder="Search companions..." oninput="renderCompanions()">
-        <button class="f-btn on" onclick="setCompType('all',this)">All</button>
-        <button class="f-btn" onclick="setCompType('Divine Beast',this)">Divine</button>
-        <button class="f-btn" onclick="setCompType('Elemental Spirit Companion',this)">Elemental</button>
-        <button class="f-btn" onclick="setCompType('Lesser Spirit Companion',this)">Lesser</button>
-      </div>
-      <div id="companions-container"></div>
-    </div>
-
-    <!-- MAP -->
-    <div id="p-map" class="tab-panel">
-      <div class="sec-head"><div class="sec-title">World Map</div><div class="sec-line"></div></div>
-      <div class="flex gap-2 flex-wrap mb-3">
-        <label class="btn btn-gold btn-sm" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">
-          📤 Upload Map
-          <input type="file" accept="image/*" style="display:none" onchange="loadMapImg(event)">
-        </label>
-        <button id="pin-mode-btn" class="btn btn-ghost btn-sm" onclick="togglePinMode()">📍 Pin Mode: OFF</button>
-        <button class="btn btn-ghost btn-sm" onclick="clearPins()">✕ Clear Pins</button>
-      </div>
-      <div id="map-wrap" onclick="handleMapClick(event)">
-        <div id="map-placeholder">
-          <div style="font-size:44px;opacity:0.25;margin-bottom:12px">🗺</div>
-          <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:rgba(201,162,39,0.4)">Upload a map image to get started</div>
-        </div>
-        <img id="map-img" src="" alt="" style="display:none">
-        <div id="pins-layer"></div>
-      </div>
-      <div id="pin-list-wrap" class="panel mt-3 hidden">
-        <div class="panel-title">📍 Placed Pins</div>
-        <div id="pin-list"></div>
-      </div>
-    </div>
-
-    <!-- JOURNAL -->
-    <div id="p-journal" class="tab-panel">
-      <div class="sec-head"><div class="sec-title">Session Journal</div><div class="sec-line"></div></div>
+    <!-- Dao sub-panel -->
+    <div class="char-sub-panel" id="char-sub-dao">
       <div class="panel">
-        <div class="panel-title">✦ Personal Notes</div>
-        <textarea id="journal-text" class="dao-textarea" style="min-height:320px" placeholder="Record your cultivation journey..."></textarea>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
-          <span style="font-family:'Cinzel',serif;font-size:8px;color:rgba(240,232,216,0.25)">Saves automatically on blur</span>
-          <button class="btn btn-gold btn-xs" onclick="saveJournal()">Save</button>
-        </div>
+        <div class="panel-title">∞ Dao Comprehension</div>
+        <p style="font-size:0.82rem;color:var(--text-dim);margin-bottom:16px;line-height:1.5;font-style:italic;">
+          Each Dao has 10 levels of comprehension. Master all 10 elemental Daos to unlock the Grand Dao — the Dao of Everything.
+        </p>
+        <div id="dao-list"></div>
       </div>
-    </div>
 
-  </div><!-- /content -->
-</div><!-- /screen-player -->
-
-<!-- DM APP -->
-<div id="screen-dm" class="screen">
-  <header class="site-header header-dm">
-    <div class="header-brand">
-      <div class="brand-orb orb-blood">📜</div>
-      <div><div class="brand-name" id="dm-camp-name">Campaign</div><div class="brand-sub">DM Screen</div></div>
-    </div>
-    <div class="header-right">
-      <button class="btn btn-ghost btn-xs" onclick="showScreen('screen-campaigns')">← Back</button>
-      <button class="btn btn-ghost btn-xs" onclick="doLogout()">Out</button>
-    </div>
-  </header>
-  <nav class="tab-nav nav-dm">
-    <button class="tab-btn active" onclick="dTab('dm-initiative',this)">⚔ Initiative</button>
-    <button class="tab-btn" onclick="dTab('dm-encounter',this)">💀 Encounter</button>
-    <button class="tab-btn" onclick="dTab('dm-npcs',this)">👥 NPCs</button>
-    <button class="tab-btn" onclick="dTab('dm-skills-ref',this)">✨ Reference</button>
-    <button class="tab-btn" onclick="dTab('dm-notes',this)">📝 Notes</button>
-    <button class="tab-btn" onclick="dTab('dm-players',this)">🧙 Players</button>
-    <button class="tab-btn" onclick="dTab('dm-admin',this)">⚙ Admin</button>
-  </nav>
-  <div class="content">
-
-    <!-- INITIATIVE -->
-    <div id="dm-initiative" class="tab-panel active">
-      <div class="round-banner">
-        <div><div class="round-label">Round</div><div class="round-num" id="dm-round">1</div></div>
-        <div class="round-turn">TURN: <span id="dm-turn-name">—</span></div>
-        <div class="round-acts">
-          <button class="btn btn-ghost btn-xs" onclick="showAddCombatant()">+ Add</button>
-          <button class="btn btn-blood btn-xs" onclick="nextTurn()">Next ▶</button>
-          <button class="btn btn-ghost btn-xs" onclick="resetCombat()">Reset</button>
-        </div>
-      </div>
-      <div style="overflow-x:auto">
-        <table class="init-table">
-          <thead><tr><th>Init</th><th>Name</th><th>HP</th><th>AC</th><th>Status</th><th>Actions</th></tr></thead>
-          <tbody id="init-body"></tbody>
-        </table>
-      </div>
-      <div id="add-combatant-form" class="hidden mt-3" style="display:flex;gap:6px;flex-wrap:wrap;padding:12px;background:rgba(24,24,27,0.6);border:1px solid rgba(120,53,15,0.15);border-radius:3px">
-        <input class="form-input" id="nc-name" placeholder="Name" style="flex:1;min-width:120px">
-        <input class="form-input" id="nc-init" type="number" placeholder="Init" style="width:70px">
-        <input class="form-input" id="nc-hp"   type="number" placeholder="HP"   style="width:70px">
-        <input class="form-input" id="nc-ac"   type="number" placeholder="AC"   style="width:70px">
-        <button class="btn btn-blood btn-xs" onclick="confirmAddCombatant()">Add</button>
-        <button class="btn btn-ghost btn-xs" onclick="document.getElementById('add-combatant-form').classList.add('hidden')">Cancel</button>
-      </div>
-    </div>
-
-    <!-- ENCOUNTER BUILDER -->
-    <div id="dm-encounter" class="tab-panel">
-      <div class="sec-head"><div class="sec-title sec-title-dm">Encounter Builder</div><div class="sec-line sec-line-dm"></div></div>
-      <div class="grid-2">
-        <div>
-          <div class="panel-title panel-title-dm mb-3">⚔ Enemy Pool</div>
-          <input class="search-input mb-3" id="enc-search" placeholder="Search enemies..." oninput="renderEncPool()">
-          <div id="enc-pool" style="max-height:400px;overflow-y:auto"></div>
-        </div>
-        <div>
-          <div class="panel panel-dm">
-            <div class="panel-title panel-title-dm">⚔ Current Encounter</div>
-            <div id="enc-list" style="min-height:100px"></div>
-            <div id="enc-difficulty" class="diff-bar diff-trivial">TRIVIAL — 0 XP</div>
-            <div class="flex gap-2 mt-3">
-              <button class="btn btn-blood btn-sm flex-1" onclick="sendEncToInit()">→ Initiative</button>
-              <button class="btn btn-ghost btn-sm" onclick="clearEnc()">Clear</button>
-            </div>
+      <!-- Grand Dao -->
+      <div class="grand-dao-panel grand-dao-locked" id="grand-dao-panel">
+        <div class="grand-dao-title">∞ The Dao</div>
+        <div class="grand-dao-subtitle" id="grand-dao-status">Master all 10 Daos at level 10 to unlock this.</div>
+        <div id="grand-dao-content" style="display:none;">
+          <div style="font-size:0.88rem;color:var(--text-dim);margin-bottom:14px;">
+            The Dao of Everything. Beyond comprehension, beyond technique — pure existence.
           </div>
-          <div class="panel panel-dm mt-3">
-            <div class="panel-title panel-title-dm">📊 Party</div>
-            <div class="stat-row"><span class="stat-l">Party Size</span><span class="stat-v">4 players</span></div>
-            <div class="stat-row"><span class="stat-l">XP Budget (Med)</span><span class="stat-v">3,200 XP</span></div>
-            <div class="stat-row"><span class="stat-l">Encounter XP</span><span class="stat-v" id="enc-xp">0 XP</span></div>
+          <div class="dao-pips" id="grand-dao-pips"></div>
+          <div style="font-family:'Cinzel',serif;font-size:0.75rem;color:var(--gold);margin-bottom:12px;" id="grand-dao-level-disp">Level 0 / 10</div>
+          <div class="dao-btn-row" style="justify-content:center;">
+            <button class="dao-btn dao-btn-up" onclick="adjustGrandDao(1)" class="admin-only">+ Comprehend</button>
+            <button class="dao-btn dao-btn-down admin-only" onclick="adjustGrandDao(-1)" class="admin-only">−</button>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- NPCS -->
-    <div id="dm-npcs" class="tab-panel">
-      <div class="sec-head"><div class="sec-title sec-title-dm">NPC Roster</div><div class="sec-line sec-line-dm"></div></div>
-      <div id="npc-grid" class="npc-grid mb-4"></div>
-      <div id="npc-detail" class="hidden"></div>
-    </div>
-
-    <!-- REFERENCE -->
-    <div id="dm-skills-ref" class="tab-panel">
-      <div class="sec-head"><div class="sec-title sec-title-dm">Full Reference</div><div class="sec-line sec-line-dm"></div></div>
-      <div class="flex gap-2 mb-3">
-        <button class="f-btn f-btn-dm on" onclick="setRefTab('skills',this)">✨ Skills</button>
-        <button class="f-btn f-btn-dm" onclick="setRefTab('items',this)">📦 Items</button>
-        <button class="f-btn f-btn-dm" onclick="setRefTab('comps',this)">🐉 Companions</button>
-      </div>
-      <div id="ref-skills">
-        <div class="filter-bar">
-          <input class="search-input" id="dm-sk-search" placeholder="Search skills..." oninput="renderDMSkills()">
-          <button class="f-btn f-btn-dm on" onclick="setDMSkType('all',this)">All</button>
-          <button class="f-btn f-btn-dm" onclick="setDMSkType('Qi Skill',this)">Qi</button>
-          <button class="f-btn f-btn-dm" onclick="setDMSkType('Soul Skill',this)">Soul</button>
-          <button class="f-btn f-btn-dm" onclick="setDMSkType('Mythic Art',this)">Mythic</button>
-          <button class="f-btn f-btn-dm" onclick="setDMSkType('Cultivation Technique',this)">Cultivation</button>
-        </div>
-        <div class="grid-cards" id="dm-skills-grid"></div>
-      </div>
-      <div id="ref-items" class="hidden">
-        <div class="filter-bar">
-          <input class="search-input" id="dm-it-search" placeholder="Search items..." oninput="renderDMItems()">
-          <button class="f-btn f-btn-dm on" onclick="setDMItType('all',this)">All</button>
-          <button class="f-btn f-btn-dm" onclick="setDMItType('Weapon',this)">Weapons</button>
-          <button class="f-btn f-btn-dm" onclick="setDMItType('Cultivation Pill',this)">Pills</button>
-          <button class="f-btn f-btn-dm" onclick="setDMItType('Material',this)">Materials</button>
-        </div>
-        <div class="grid-cards" id="dm-items-grid"></div>
-      </div>
-      <div id="ref-comps" class="hidden">
-        <div class="grid-cards" id="dm-comps-grid"></div>
-      </div>
-    </div>
-
-    <!-- NOTES -->
-    <div id="dm-notes" class="tab-panel">
-      <div class="sec-head"><div class="sec-title sec-title-dm">Session Notes</div><div class="sec-line sec-line-dm"></div></div>
-      <div class="grid-2">
-        <div>
-          <div class="panel panel-dm mb-3">
-            <div class="panel-title panel-title-dm">📝 New Note</div>
-            <div class="form-group">
-              <label class="form-label">Title (optional)</label>
-              <input id="note-title" class="form-input" placeholder="Note title...">
-            </div>
-            <div class="form-group">
-              <label class="form-label">Category</label>
-              <select id="note-cat" class="dao-select">
-                <option value="general">General</option>
-                <option value="secret">Secret</option>
-                <option value="lore">Lore</option>
-                <option value="npc">NPC</option>
-                <option value="quest">Quest</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <textarea id="note-content" class="dao-textarea" placeholder="Session notes, secrets, lore..."></textarea>
-            </div>
-            <button class="btn btn-blood" onclick="saveNote()">Save Note</button>
-          </div>
-          <div id="notes-list"></div>
-        </div>
-        <div>
-          <div class="panel panel-dm">
-            <div class="panel-title panel-title-dm">🔐 Pre-loaded Secrets</div>
-            <div style="display:flex;flex-direction:column;gap:8px">
-              <div class="card-secret"><div class="card-secret-title">☠ Demon Cult True Goal</div><div class="card-secret-text">Not seeking power — they want to open the Void Rift. The Crown Prince is their chosen vessel. The Elder Plaque Bearer is a double-agent within Mount Hua.</div></div>
-              <div class="card-secret"><div class="card-secret-title">🐉 Dragon Plaque Truth</div><div class="card-secret-text">A prison seal, not a relic. Destroying it releases a trapped divine entity imprisoned by the Emperor 500 years ago.</div></div>
-              <div class="card-secret"><div class="card-secret-title">👑 Crown Prince</div><div class="card-secret-text">Soul-marked by the Cult in Chapter I. His memories of the rescue are false. The mark activates at the full moon.</div></div>
-              <div class="card-secret"><div class="card-secret-title">⚡ Thunder Path Origin</div><div class="card-secret-text">Wei Liangming's thunder affinity is inherited. His grandfather was a rogue immortal. The Thunder Heart Circulation was left for him deliberately.</div></div>
-            </div>
-          </div>
-          <div class="panel panel-dm mt-3">
-            <div class="panel-title panel-title-dm">🎲 Quick DM Dice</div>
-            <div id="dm-dice-result" style="font-family:'Cinzel Decorative',serif;font-size:36px;color:rgb(248,113,113);text-align:center;margin:8px 0">—</div>
-            <div class="flex gap-2 flex-wrap" style="justify-content:center">
-              <button class="btn btn-blood btn-xs" onclick="dmRoll(20)">d20</button>
-              <button class="btn btn-blood btn-xs" onclick="dmRoll(12)">d12</button>
-              <button class="btn btn-blood btn-xs" onclick="dmRoll(10)">d10</button>
-              <button class="btn btn-blood btn-xs" onclick="dmRoll(8)">d8</button>
-              <button class="btn btn-blood btn-xs" onclick="dmRoll(6)">d6</button>
-              <button class="btn btn-blood btn-xs" onclick="dmRoll(4)">d4</button>
-            </div>
-            <div id="dm-dice-info" style="font-family:'Cinzel',serif;font-size:8px;letter-spacing:2px;color:rgba(240,232,216,0.25);text-align:center;margin-top:6px"></div>
+      <!-- Custom Dao section (unlocked at Grand Dao level 10) -->
+      <div id="custom-dao-section" style="display:none;">
+        <div class="panel">
+          <div class="panel-title">✦ Your Own Dao</div>
+          <p style="font-size:0.82rem;color:var(--jade);margin-bottom:14px;font-style:italic;">
+            You have transcended all known Daos. Create the Dao that only you can comprehend.
+          </p>
+          <div id="custom-dao-list" style="margin-bottom:14px;"></div>
+          <div class="btn-row">
+            <button class="btn admin-only" onclick="openCreateCustomDao()">✦ Create Your Dao</button>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- PLAYERS -->
-    <div id="dm-players" class="tab-panel">
-      <div class="sec-head"><div class="sec-title sec-title-dm">Campaign Players</div><div class="sec-line sec-line-dm"></div></div>
-      <div class="grid-cards" id="dm-players-grid"></div>
-    </div>
+    </div><!-- end dao sub-panel -->
 
-    <!-- ADMIN -->
-    <div id="dm-admin" class="tab-panel">
-      <div class="sec-head"><div class="sec-title sec-title-dm">DM Admin</div><div class="sec-line sec-line-dm"></div></div>
-      <div class="grid-2">
-        <!-- Invite player -->
-        <div class="panel panel-dm">
-          <div class="panel-title panel-title-dm">📧 Invite Player by Email</div>
-          <p style="font-size:12px;color:rgba(240,232,216,0.4);font-style:italic;margin-bottom:14px">Player will receive a magic link to set their password and join the campaign.</p>
-          <div id="invite-msg" class="hidden mb-3"></div>
-          <div class="form-group">
-            <label class="form-label">Player Email</label>
-            <input id="inv-email" class="form-input" type="email" placeholder="player@email.com">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Username / Character Name</label>
-            <input id="inv-username" class="form-input" placeholder="WeiLiangming">
-          </div>
-          <button class="btn btn-blood" onclick="invitePlayer()">📧 Send Invitation</button>
-        </div>
-        <!-- Campaign info -->
-        <div class="panel panel-dm">
-          <div class="panel-title panel-title-dm">⚙ Campaign Info</div>
-          <div class="stat-row"><span class="stat-l">Campaign ID</span><span class="stat-v" id="admin-camp-id" style="font-size:9px;word-break:break-all">—</span></div>
-          <div class="stat-row"><span class="stat-l">Invite Code</span><span class="stat-v" id="admin-invite-code">—</span></div>
-          <div class="stat-row"><span class="stat-l">Status</span><span class="stat-v" id="admin-status">—</span></div>
-          <div class="ornament">· ✦ ·</div>
-          <p style="font-size:12px;color:rgba(240,232,216,0.35);font-style:italic">Share the invite code with players so they can join from the campaign list screen.</p>
+  </div>
+
+  <!-- ===================== STATS TAB ===================== -->
+  <div class="tab-panel" id="tab-stats">
+    <div class="panel">
+      <div class="panel-title">📊 <span data-i18n="panel_compstats">Computed Stats</span></div>
+      <div id="stats-display">
+        <!-- populated by JS -->
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">⚙ <span data-i18n="panel_equipbonus">Equipment Bonuses</span></div>
+      <div id="equip-bonus-list" style="font-size:0.88rem;color:var(--text-dim);">
+        <div class="empty-state">No equipment equipped.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MAP TAB ===================== -->
+  <div class="tab-panel" id="tab-map">
+    <div class="panel">
+      <div class="panel-title">🗺 <span data-i18n="panel_map">Map</span></div>
+      <div class="map-controls">
+        <label for="map-upload" class="btn" style="cursor:pointer;">📁 <span data-i18n="btn_uploadmap">Upload Map</span></label>
+        <input type="file" id="map-upload" accept="image/*" style="display:none" onchange="handleMapUpload(event)">
+        <button class="btn" onclick="openMapSwitcher()"><span data-i18n="btn_switchmap">🔄 Switch Map</span></button>
+        <button class="btn" id="pin-mode-btn" onclick="togglePinMode()"><span data-i18n="btn_addpin">📍 Add Pin</span></button>
+        <button class="btn" onclick="exportMap()"><span data-i18n="btn_export">⬇ Export</span></button>
+        <button class="btn" onclick="importMapData()"><span data-i18n="btn_import">⬆ Import</span></button>
+        <input type="file" id="map-import-input" accept=".json" style="display:none" onchange="handleMapImport(event)">
+      </div>
+      <div id="map-container">
+        <div id="map-canvas-wrap">
+          <img id="map-img" src="" alt="" style="display:none">
+          <div id="map-no-img" class="no-map-msg">No map uploaded. Click <strong>Upload Map</strong> to begin.</div>
+          <svg id="map-svg-overlay"></svg>
         </div>
       </div>
+      <div id="map-notes-list"></div>
+    </div>
+  </div>
+
+  <!-- ===================== COMBAT TAB ===================== -->
+  <div class="tab-panel" id="tab-combat">
+    <div class="panel">
+      <div class="panel-title">⚔ <span data-i18n="panel_combat">Combat Skills</span></div>
+      <div class="btn-row">
+        <button class="btn btn-soul admin-only" onclick="openSearchModal('skill','combat')"><span data-i18n="btn_searchskills">🔍 Search Skills</span></button>
+        <button class="btn admin-only" onclick="openAddCustomSkill('combat')"><span data-i18n="btn_addcustskill">＋ Add Custom Skill</span></button>
+      </div>
+      <div id="combat-skills-list" style="margin-top:14px;">
+        <div class="empty-state">No combat skills learned yet.</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">🌿 <span data-i18n="panel_culttechs">Cultivation Techniques</span></div>
+      <div class="btn-row">
+        <button class="btn btn-qi admin-only" onclick="openSearchModal('skill','cultivation')"><span data-i18n="btn_searchtechs">🔍 Search Techniques</span></button>
+        <button class="btn admin-only" onclick="openAddCustomSkill('cultivation')"><span data-i18n="btn_addcustom">＋ Add Custom</span></button>
+      </div>
+      <div id="cult-skills-list" style="margin-top:14px;">
+        <div class="empty-state">No cultivation techniques learned yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== INVENTORY TAB ===================== -->
+  <div class="tab-panel" id="tab-inventory">
+    <div class="sub-tabs">
+      <button class="sub-tab-btn active" onclick="switchSubTab('items',this)">📦 <span data-i18n="subtab_items">Items</span></button>
+      <button class="sub-tab-btn" onclick="switchSubTab('companions',this)">🐉 <span data-i18n="subtab_companions">Companions</span></button>
+    </div>
+
+    <div id="subtab-items">
+      <div class="panel">
+        <div class="panel-title">📦 <span data-i18n="panel_inventory">Inventory</span></div>
+        <div class="btn-row">
+          <button class="btn admin-only" onclick="openSearchModal('item','')"><span data-i18n="btn_searchitems">🔍 Search Items</span></button>
+          <button class="btn admin-only" onclick="openAddCustomItem()"><span data-i18n="btn_addcustitem">＋ Add Custom Item</span></button>
+          <button class="btn admin-only" onclick="exportItems()">⬇ <span data-i18n="btn_exportitems">Export Items</span></button>
+          <button class="btn admin-only" onclick="importItems()">⬆ <span data-i18n="btn_importitems">Import Items</span></button>
+        </div>
+        <div id="items-list" style="margin-top:14px;">
+          <div class="empty-state">Your inventory is empty.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="subtab-companions" style="display:none">
+      <div class="panel">
+        <div class="panel-title">🐉 <span data-i18n="panel_companions">Spirit Companions</span></div>
+        <div class="btn-row">
+          <button class="btn btn-soul admin-only" onclick="openSearchModal('companion','')"><span data-i18n="btn_searchcomp">🔍 Search Companions</span></button>
+          <button class="btn" onclick="openAddCustomCompanion()"><span data-i18n="btn_addcustom">＋ Add Custom</span></button>
+        </div>
+        <div id="companions-list" style="margin-top:14px;">
+          <div class="empty-state">No companions bound yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== LORE TAB ===================== -->
+  <div class="tab-panel" id="tab-lore">
+
+    <!-- Search + filter bar -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center;">
+      <input type="text" id="lore-search" placeholder="Search plaques…"
+        style="flex:1;min-width:160px;" oninput="filterPlaques()">
+      <select id="lore-category-filter" onchange="filterPlaques()"
+        style="width:auto;min-width:140px;">
+        <option value="">All Categories</option>
+        <option>Power</option>
+        <option>Person</option>
+        <option>Faction</option>
+        <option>Location</option>
+        <option>Beast</option>
+        <option>Artifact</option>
+        <option>Event</option>
+      </select>
+    </div>
+
+    <!-- Plaque grid -->
+    <div id="lore-grid" style="
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+      gap:14px;">
+      <div style="text-align:center;padding:60px 20px;color:var(--text-dim);
+        font-style:italic;grid-column:1/-1;">Loading plaques…</div>
     </div>
 
   </div>
-</div>
 
-<!-- PIN MODAL -->
-<div id="pin-modal" class="modal-bg">
-  <div class="modal-box">
-    <div class="modal-title">✦ Place Map Pin</div>
-    <div class="form-group"><input id="pin-label-input" class="form-input" placeholder="Pin label..."></div>
-    <div class="form-group"><input id="pin-note-input" class="form-input" placeholder="Note (optional)..."></div>
-    <div class="icon-row" id="pin-icon-row">
-      <span class="icon-opt sel" data-icon="📍" onclick="selectPinIcon(this)">📍</span>
-      <span class="icon-opt" data-icon="⚔️" onclick="selectPinIcon(this)">⚔️</span>
-      <span class="icon-opt" data-icon="💀" onclick="selectPinIcon(this)">💀</span>
-      <span class="icon-opt" data-icon="🏯" onclick="selectPinIcon(this)">🏯</span>
-      <span class="icon-opt" data-icon="🔮" onclick="selectPinIcon(this)">🔮</span>
-      <span class="icon-opt" data-icon="⚠️" onclick="selectPinIcon(this)">⚠️</span>
-      <span class="icon-opt" data-icon="❓" onclick="selectPinIcon(this)">❓</span>
-      <span class="icon-opt" data-icon="🌟" onclick="selectPinIcon(this)">🌟</span>
-      <span class="icon-opt" data-icon="🔥" onclick="selectPinIcon(this)">🔥</span>
+
+  <!-- ===================== SHOP TAB ===================== -->
+  <div class="tab-panel" id="tab-shop">
+    <div class="panel">
+      <div class="panel-title">🏪 Ingredient Shop</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:0.9rem;">💰</span>
+          <span style="font-family:'Cinzel',serif;font-size:0.9rem;color:var(--gold);" id="shop-gold-display">0 Gold</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="shop-search" placeholder="Search ingredients…" style="width:180px;" oninput="filterShop()">
+          <select id="shop-cat-filter" onchange="filterShop()" style="width:auto;">
+            <option value="">All Types</option>
+            <option>Herb</option><option>Mineral</option><option>Beast Core</option>
+            <option>Flame Essence</option><option>Spirit Water</option><option>Void Crystal</option>
+          </select>
+          <select id="shop-rarity-filter" onchange="filterShop()" style="width:auto;">
+            <option value="">All Rarities</option>
+            <option>Common</option><option>Uncommon</option><option>Rare</option>
+            <option>Epic</option><option>Legendary</option>
+          </select>
+        </div>
+      </div>
+      <div id="shop-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;"></div>
     </div>
-    <div class="modal-actions">
-      <button class="btn btn-ghost btn-sm" onclick="closePinModal()">Cancel</button>
-      <button class="btn btn-gold btn-sm" onclick="confirmPin()">Place Pin</button>
+  </div>
+
+  <!-- ===================== ALCHEMY TAB ===================== -->
+  <div class="tab-panel" id="tab-alchemy">
+    <div class="panel">
+      <div class="panel-title">⚗ Alchemy — Ingredient Pouch</div>
+      <div id="ingredient-pouch" style="display:flex;flex-wrap:wrap;gap:6px;min-height:48px;"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">⚗ Pill Recipes</div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+        <input type="text" id="recipe-search" placeholder="Search recipes…" style="flex:1;min-width:140px;" oninput="filterRecipes()">
+        <select id="recipe-rarity-filter" onchange="filterRecipes()" style="width:auto;">
+          <option value="">All Rarities</option>
+          <option>Common</option><option>Uncommon</option><option>Rare</option>
+          <option>Epic</option><option>Legendary</option><option>Mythic</option>
+        </select>
+      </div>
+      <div id="recipe-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;"></div>
+    </div>
+  </div>
+
+</div><!-- #main-content -->
+
+<!-- ===================== MODALS ===================== -->
+
+<!-- Add Character Modal -->
+<div class="modal-bg" id="modal-add-char">
+  <div class="modal">
+    <div class="modal-title">Create Character</div>
+    
+    <div class="form-field" style="margin-bottom:14px;">
+      <label>Character Name</label>
+      <input type="text" id="new-char-name" placeholder="Enter name...">
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="createCharacter()">Create</button>
+      <button class="btn btn-danger" onclick="closeModal('modal-add-char')">Cancel</button>
     </div>
   </div>
 </div>
 
-<script>
-// ═══════════════════════════════════════════════════════
-//  INIT SUPABASE
-// ═══════════════════════════════════════════════════════
-const { createClient } = supabase;
-const sb = createClient(SUPABASE_URL, SUPABASE_ANON);
+<!-- Search Modal -->
+<div class="modal-bg" id="modal-search">
+  <div class="modal">
+    <div class="modal-title" id="search-modal-title">Search</div>
+    
+    <div class="search-input-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Search by name, type, rank..." oninput="runSearch()">
+    </div>
+    <div id="search-results"></div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="btn btn-danger" onclick="closeModal('modal-search')">Cancel</button>
+    </div>
+  </div>
+</div>
 
-// ═══════════════════════════════════════════════════════
-//  STATE
-// ═══════════════════════════════════════════════════════
-let currentUser    = null;
-let currentProfile = null;
-let currentCampaign= null;
-let currentCharacter=null;
-let allItems       = [];
-let allSkills      = [];
-let allCompanions  = [];
-let allRecipes     = [];
-let mapPins        = [];
-let campaignNpcs   = [];
-let dmNotes        = [];
-let dmCharacters   = [];
+<!-- Equipment Search Modal -->
+<div class="modal-bg" id="modal-equip-search">
+  <div class="modal">
+    <div class="modal-title" id="equip-modal-title">Equip Item</div>
+    
+    <div class="search-input-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="equip-search-input" placeholder="Search items..." oninput="runEquipSearch()">
+    </div>
+    <div id="equip-search-results"></div>
+    <div class="btn-row" style="margin-top:10px;">
+      <button class="btn btn-danger" onclick="unequipSlot()">🗑 Unequip</button>
+      <button class="btn" onclick="closeModal('modal-equip-search')">Cancel</button>
+    </div>
+  </div>
+</div>
 
-// Filter state
-let skillTypeF='all', itemTypeF='all', compTypeF='all';
-let dmSkTypeF='all', dmItTypeF='all', refTab='skills';
+<!-- Map Switcher Modal -->
+<div class="modal-bg" id="modal-map-switcher">
+  <div class="modal">
+    <div class="modal-title">Saved Maps</div>
+    
+    <div id="map-switcher-list"></div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="btn btn-danger" onclick="closeModal('modal-map-switcher')">Cancel</button>
+    </div>
+  </div>
+</div>
 
-// Map state
-let pinModeOn=false, mapLoaded=false, pendingPinX=0, pendingPinY=0, selectedPinIcon='📍';
+<!-- Pin Note Modal -->
+<div class="modal-bg" id="modal-pin">
+  <div class="modal">
+    <div class="modal-title">Map Marker</div>
+    
+    <div class="form-field" style="margin-bottom:12px;">
+      <label>Marker Title</label>
+      <input type="text" id="pin-title" placeholder="Location name...">
+    </div>
+    <div class="form-field" style="margin-bottom:14px;">
+      <label>Notes</label>
+      <textarea id="pin-note" rows="4" placeholder="Describe this location..."></textarea>
+    </div>
+    <div class="form-field" style="margin-bottom:14px;">
+      <label>Color</label>
+      <select id="pin-color">
+        <option value="#c9a84c">Gold</option>
+        <option value="#ef4444">Red</option>
+        <option value="#06b6d4">Cyan</option>
+        <option value="#8b5cf6">Purple</option>
+        <option value="#10b981">Green</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="savePin()">Save Marker</button>
+      <button class="btn btn-danger" id="delete-pin-btn" onclick="deletePin()" style="display:none">Delete</button>
+      <button class="btn btn-danger" onclick="closeModal('modal-pin')">Cancel</button>
+    </div>
+  </div>
+</div>
 
-// Combat state (local — DM tracks this)
-let combatants=[], round=1, turnIdx=0;
-let encList=[];
-
-const ENEMIES=[
-  {name:'Demon Cult Acolyte',  cr:1,  xp:200,  hp:22,  ac:12, note:'Fanatic. Self-sacrifices if cornered.'},
-  {name:'Demon Cult Warrior',  cr:3,  xp:700,  hp:55,  ac:14, note:'Qi Burst: +2d6 necrotic DC 12 CON.'},
-  {name:'Shadow Assassin',     cr:5,  xp:1800, hp:78,  ac:16, note:'Teleport 30ft bonus (3/day).'},
-  {name:'Corrupted Disciple',  cr:4,  xp:1100, hp:65,  ac:15, note:'Morale may waver if reminded of past.'},
-  {name:'Royal Palace Guard',  cr:4,  xp:1100, hp:72,  ac:18, note:"Won't break formation unless officer falls."},
-  {name:'Wudang Disciple',     cr:6,  xp:2300, hp:90,  ac:17, note:'Staff deflect reaction: -1d10+DEX dmg.'},
-  {name:'Wild Spirit Fox',     cr:2,  xp:450,  hp:38,  ac:14, note:'Flees before dying. Tameable DC 15.'},
-  {name:'Thunder Hawk',        cr:3,  xp:700,  hp:45,  ac:14, note:'Fly 80ft. Dive first round: adv + 2d6.'},
-  {name:'Grand Guardian',      cr:16, xp:15000,hp:280, ac:19, note:'Legendary 3/round. Dread Aura 30ft DC 16 WIS.'},
-  {name:'Cult Elder (Boss)',   cr:13, xp:10000,hp:180, ac:17, note:'Soul Corruption Aura 20ft DC 17 WIS.'},
-];
-
-const MATERIALS=['Bodhi Leaf','Spirit Flame Crystal','Frostlotus Petal','Dragon Blood Herb','Moon Dew Essence','Phoenix Feather Ash','Thunder Root','Life Spring Water','Dreamlotus Extract','Iron Blood Fungus','Earth Core Shard','Spirit Nebel Dew'];
-
-let materialStash={};
-MATERIALS.forEach(m=>materialStash[m]=0);
-
-const RECIPES=[
-  {name:'Mind Cultivation Pill',    rarity:'Blue',  successRate:90, ingredients:[{name:'Bodhi Leaf',qty:2},{name:'Moon Dew Essence',qty:1}]},
-  {name:'Qi Boosting Pill',         rarity:'Blue',  successRate:90, ingredients:[{name:'Thunder Root',qty:1},{name:'Iron Blood Fungus',qty:1},{name:'Moon Dew Essence',qty:1}]},
-  {name:'Crimson Flame Burst Pill', rarity:'Purple',successRate:60, ingredients:[{name:'Spirit Flame Crystal',qty:2},{name:'Dragon Blood Herb',qty:1}]},
-  {name:'Phoenix Fire Essence Dan', rarity:'Gold',  successRate:35, ingredients:[{name:'Phoenix Feather Ash',qty:1},{name:'Spirit Flame Crystal',qty:1},{name:'Dragon Blood Herb',qty:1}]},
-  {name:'Glacial Soul Pill',        rarity:'Purple',successRate:60, ingredients:[{name:'Frostlotus Petal',qty:2},{name:'Dreamlotus Extract',qty:1}]},
-  {name:'Bodhi Insight Core',       rarity:'Purple',successRate:65, ingredients:[{name:'Bodhi Leaf',qty:2},{name:'Dreamlotus Extract',qty:1}]},
-];
-
-const NPCS_DATA=[
-  {name:'Crown Prince',    title:'Royal Heir',    faction:'Royal',      role:'Ally (Compromised)', emoji:'👑',file:'CrownPrince.png',    hp:80, ac:15,cr:'CR 6', lore:'Second in line. Publicly supports sects. Privately terrified of his power.', secret:'Soul-marked by Demon Cult in Ch. I. His memories of the rescue are false. Mark activates at full moon.'},
-  {name:'Elder Wudgang',   title:'Peak Elder',    faction:'Wudang',     role:'Ally',               emoji:'🧙',file:'ElderWudgang.png',   hp:200,ac:18,cr:'CR 14',lore:'Oldest living cultivator. Reached Gold Core 200 years ago. Refuses to ascend.',secret:null},
-  {name:'Mount Hua Leader',title:'Sect Master',   faction:'Mount Hua',  role:'Ally',               emoji:'⚔',file:'MountHuaLeader.png', hp:240,ac:19,cr:'CR 15',lore:'Trained Wei Liangming personally.',secret:'Unknowingly harbors a Demon Cult double-agent he trusts completely.'},
-  {name:'Wudang Head',     title:'Grandmaster',   faction:'Wudang',     role:'Neutral',            emoji:'🏯',file:'WudgangHead.png',    hp:320,ac:20,cr:'CR 18',lore:'Rarely acts — not passive but waiting.',secret:'Knows the Plaque is a prison seal. Withheld this deliberately.'},
-  {name:'Tang Clan Head',  title:'Clan Patriarch',faction:'Tang',       role:'Neutral Ally',       emoji:'🎯',file:'TangClanHead.png',   hp:160,ac:16,cr:'CR 11',lore:'Master of Hidden Weapons. Pragmatically helpful to the winning side.',secret:null},
-  {name:'Young Leader Tang',title:'Heir Apparent',faction:'Tang',       role:'Potential Ally',     emoji:'🗡',file:'YoungLeaderTang.png',hp:120,ac:17,cr:'CR 9', lore:'Reckless and ambitious. Secretly experiments with Qi-enhanced hidden weapons.',secret:null},
-  {name:'Royal Majesty',   title:'The Emperor',   faction:'Royal',      role:'Background Power',   emoji:'🌟',file:'RoyalEmpireMajesty.png',hp:100,ac:14,cr:'CR 22',lore:'Appears weak. Reality: immortal for 500 years.',secret:'Built the empire to protect the Plaque. If destroyed, becomes an enemy.'},
-  {name:'Demon Cult Elder',title:'Plaque Bearer',faction:'Demon Cult',  role:'Enemy',              emoji:'☠',file:'DemonCultElderPlaque.png',hp:180,ac:17,cr:'CR 13',lore:'Obsessed with Demon God resurrection.',secret:'Double-agent within Mount Hua for 15 years.'},
-  {name:'Grand Guardian',  title:'Cult Guardian', faction:'Demon Cult', role:'Boss — Ch. III',     emoji:'🔱',file:'DemonCultGrandGuardian.png',hp:280,ac:19,cr:'CR 16',lore:'Formerly righteous, corrupted by injustice.',secret:'Seeks a worthy death, not power. May become tragic ally.'},
-  {name:'Mount Hua Dragon',title:'Dragon Peak Master',faction:'Mount Hua',role:'Hidden Ally',      emoji:'🐲',file:'MountHuaDragon.png',  hp:380,ac:21,cr:'CR 20',lore:'Believed dead 100 years. Sleeping inside the Mountain\'s qi vein.',secret:'Recognizes Wei Liangming\'s thunder bloodline as kin.'},
-];
-
-// ═══════════════════════════════════════════════════════
-//  HELPERS
-// ═══════════════════════════════════════════════════════
-function showScreen(id){
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  window.scrollTo(0,0);
-}
-function abilityMod(s){const m=Math.floor((s-10)/2);return m>=0?'+'+m:''+m}
-function hpColor(pct){return pct>0.6?'#3a9968':pct>0.3?'#c9a227':'#b02020'}
-function rankTag(rank){
-  if(!rank)return'';
-  const r=(rank+'').toUpperCase().replace(/[^A-Z]/g,'').trim();
-  const m={D:'tag-d',C:'tag-c',B:'tag-b',A:'tag-a',S:'tag-s',SS:'tag-ss'};
-  return `<span class="tag ${m[r]||'tag-b'}">${rank}</span>`;
-}
-function rarityTag(r){
-  const m={Blue:'tag-blue',Purple:'tag-purple',Gold:'tag-gold',Red:'tag-red'};
-  return r?`<span class="tag ${m[r]||''}">${r}</span>`:'';
-}
-function typeTag(t){
-  if(!t)return'';
-  const lower=t.toLowerCase();
-  const m={'weapon':'tag-type','clothing':'tag-armor','cultivation pill':'tag-pill','artifact':'tag-art','utility item':'tag-qi','material':'tag-mat','qi skill':'tag-qi','soul skill':'tag-soul','mythic art':'tag-mythic','cultivation technique':'tag-cult','divine beast':'tag-divine','elemental spirit companion':'tag-elem','lesser spirit companion':'tag-lesser'};
-  return `<span class="tag ${m[lower]||'tag-qi'}">${t}</span>`;
-}
-function dndBlock(item){
-  if(!item.dnd_damage&&!item.dnd_ac&&!item.dnd_effect&&!item.dndDmg&&!item.dndAC&&!item.dndEffect&&!item.gameEffect)return'';
-  const dmg=item.dnd_damage||item.dndDmg||'';
-  const ac=item.dnd_ac||item.dndAC||'';
-  const eff=item.dnd_effect||item.dndEffect||item.gameEffect||'';
-  const save=item.dnd_save||item.dndSave||'';
-  return `<div style="margin-top:7px;padding:6px 9px;background:rgba(24,24,27,0.6);border:1px solid rgba(120,53,15,0.15);border-radius:2px">
-    <div style="font-family:'Cinzel',serif;font-size:7px;letter-spacing:2px;color:rgba(201,162,39,0.5);margin-bottom:4px;text-transform:uppercase">D&D</div>
-    ${dmg?`<div class="text-sm text-muted">⚔ <strong style="color:var(--paper)">${dmg}</strong></div>`:''}
-    ${ac?`<div class="text-sm text-muted">🛡 <strong style="color:var(--paper)">${ac}</strong></div>`:''}
-    ${eff?`<div class="text-sm text-muted">✨ ${eff}</div>`:''}
-    ${save?`<div class="text-sm text-muted">🎲 ${save}</div>`:''}
-  </div>`;
-}
-
-// ═══════════════════════════════════════════════════════
-//  AUTH
-// ═══════════════════════════════════════════════════════
-function showAuthTab(tab){
-  document.querySelectorAll('.auth-tab').forEach(b=>b.classList.remove('active'));
-  event.target.classList.add('active');
-  document.getElementById('auth-login').classList.toggle('hidden',tab!=='login');
-  document.getElementById('auth-register').classList.toggle('hidden',tab!=='register');
-  clearAuthMsg();
-}
-function showAuthError(msg){const el=document.getElementById('auth-error');el.textContent=msg;el.classList.remove('hidden');document.getElementById('auth-success').classList.add('hidden')}
-function showAuthOk(msg){const el=document.getElementById('auth-success');el.textContent=msg;el.classList.remove('hidden');document.getElementById('auth-error').classList.add('hidden')}
-function clearAuthMsg(){document.getElementById('auth-error').classList.add('hidden');document.getElementById('auth-success').classList.add('hidden')}
-
-async function doLogin(){
-  const email=document.getElementById('login-email').value.trim();
-  const pw=document.getElementById('login-pw').value;
-  if(!email||!pw){showAuthError('Please fill in all fields');return}
-  const {data,error}=await sb.auth.signInWithPassword({email,password:pw});
-  if(error){showAuthError(error.message);return}
-  await afterLogin(data.user);
-}
-
-async function doRegister(){
-  const username=document.getElementById('reg-username').value.trim();
-  const email=document.getElementById('reg-email').value.trim();
-  const pw=document.getElementById('reg-pw').value;
-  if(!username||!email||!pw){showAuthError('Please fill in all fields');return}
-  if(pw.length<8){showAuthError('Password must be at least 8 characters');return}
-  const {data,error}=await sb.auth.signUp({email,password:pw,options:{data:{username,role:'player'}}});
-  if(error){showAuthError(error.message);return}
-  showAuthOk('Account created! You can now log in.');
-}
-
-async function afterLogin(user){
-  currentUser=user;
-  const {data:prof}=await sb.from('profiles').select('*').eq('id',user.id).single();
-  currentProfile=prof;
-  await loadCatalog();
-  if(prof?.role==='dm') await showDMHub();
-  else await showPlayerHub();
-}
-
-async function doLogout(){
-  await sb.auth.signOut();
-  currentUser=null;currentProfile=null;currentCampaign=null;currentCharacter=null;
-  showScreen('screen-auth');
-}
-
-// ═══════════════════════════════════════════════════════
-//  CATALOG (items/skills/companions from Supabase)
-// ═══════════════════════════════════════════════════════
-async function loadCatalog(){
-  const [iRes,sRes,cRes]=await Promise.all([
-    sb.from('items').select('*').order('name'),
-    sb.from('skills').select('*').order('name'),
-    sb.from('companions').select('*').order('name'),
-  ]);
-  allItems=iRes.data||[];
-  allSkills=sRes.data||[];
-  allCompanions=cRes.data||[];
-  // Fallback to hardcoded if DB empty
-  if(!allSkills.length) allSkills=HARDCODED_SKILLS;
-  if(!allItems.length)  allItems=HARDCODED_ITEMS;
-  if(!allCompanions.length) allCompanions=HARDCODED_COMPANIONS;
-}
-
-// ═══════════════════════════════════════════════════════
-//  PLAYER HUB — CAMPAIGN LIST
-// ═══════════════════════════════════════════════════════
-async function showPlayerHub(){
-  document.getElementById('hub-username').textContent=currentProfile?.username||'';
-  showScreen('screen-campaigns');
-  const {data:memberships}=await sb.from('campaign_members').select('campaign:campaigns(*)').eq('user_id',currentUser.id);
-  const camps=(memberships||[]).map(m=>m.campaign).filter(Boolean);
-  const list=document.getElementById('camp-list');
-  if(!camps.length){list.innerHTML='<div style="text-align:center;padding:40px 20px;color:rgba(240,232,216,0.3);font-style:italic;font-size:14px">No campaigns yet. Join one with an invite code.</div>';return}
-  list.innerHTML=camps.map(c=>`
-    <div class="camp-card mb-3" onclick="enterCampaign('${c.id}','player')">
-      <div><div class="font-cinzel" style="font-size:13px;font-weight:700;color:var(--paper);margin-bottom:2px">${c.name}</div>
-      ${c.description?`<div class="text-muted text-xs italic">${c.description}</div>`:''}
-      </div>
-      <button class="btn btn-gold btn-xs">Enter →</button>
-    </div>`).join('');
-}
-
-async function joinCampaign(){
-  const code = document.getElementById('join-code').value.trim().toUpperCase();
-  if(!code) return;
-  const msg = document.getElementById('join-msg');
-  msg.classList.remove('hidden');
-  msg.style.color = 'rgba(240,232,216,0.5)';
-  msg.textContent = 'Searching...';
-
-  // Debug: log what we're searching for
-  console.log('Looking for invite code:', code);
-
-  const { data: camp, error } = await sb
-    .from('campaigns')
-    .select('id, name, invite_code')
-    .ilike('invite_code', code)
-    .maybeSingle();
-
-  console.log('Result:', camp, 'Error:', error);
-
-  if(!camp){
-    msg.style.color = 'rgb(248,113,113)';
-    msg.textContent = 'Invalid invite code. Check spelling and try again.';
-    return;
-  }
-
-  const { error: memberErr } = await sb
-    .from('campaign_members')
-    .upsert(
-      { campaign_id: camp.id, user_id: currentUser.id, role: 'player' },
-      { onConflict: 'campaign_id,user_id' }
-    );
-
-  if(memberErr){
-    console.error('Join error:', memberErr);
-    msg.style.color = 'rgb(248,113,113)';
-    msg.textContent = 'Error joining: ' + memberErr.message;
-    return;
-  }
-
-  document.getElementById('join-code').value = '';
-  msg.style.color = 'rgb(52,211,153)';
-  msg.textContent = `✓ Joined "${camp.name}"!`;
-  await showPlayerHub();
-}
-
-// ═══════════════════════════════════════════════════════
-//  ENTER CAMPAIGN
-// ═══════════════════════════════════════════════════════
-async function enterCampaign(campId, mode){
-  const {data:camp}=await sb.from('campaigns').select('*').eq('id',campId).single();
-  currentCampaign=camp;
-
-  if(mode==='dm'){
-    document.getElementById('dm-camp-name').textContent=camp.name;
-    document.getElementById('admin-camp-id').textContent=camp.id;
-    document.getElementById('admin-invite-code').textContent=camp.invite_code;
-    document.getElementById('admin-status').textContent=camp.status;
-    await loadDMData(campId);
-    showScreen('screen-dm');
-    renderNpcs();
-    renderDMSkills();renderDMItems();renderDMComps();
-    renderEncPool();
-    renderInitTable();
-  } else {
-    // Load character
-    const {data:char}=await sb.from('characters')
-      .select('*,inventory:inventory(*,item:items(*)),character_skills(*,skill:skills(*)),material_stash(*)')
-      .eq('campaign_id',campId).eq('user_id',currentUser.id).maybeSingle();
-    currentCharacter=char;
-    document.getElementById('p-camp-name').textContent=camp.name;
-    document.getElementById('p-char-name').textContent=char?.name||'No character';
-    showScreen('screen-player');
-    if(char){
-      populateCharSheet(char);
-      renderItems();renderSkills();renderCompanions();
-      renderAlchemy();
-      loadMapPins(campId);
-    }
-  }
-}
-
-// ═══════════════════════════════════════════════════════
-//  DM HUB
-// ═══════════════════════════════════════════════════════
-async function showDMHub(){
-  // DMs go straight to campaign list but with DM entry option
-  document.getElementById('hub-username').textContent=currentProfile?.username||'DM';
-  showScreen('screen-campaigns');
-  const {data:memberships}=await sb.from('campaign_members').select('campaign:campaigns(*)').eq('user_id',currentUser.id);
-  const camps=(memberships||[]).map(m=>m.campaign).filter(Boolean);
-  const list=document.getElementById('camp-list');
-  if(!camps.length){
-    list.innerHTML=`<div class="panel panel-dm mb-3">
-      <div class="panel-title panel-title-dm">✦ Create First Campaign</div>
-      <div class="form-group"><input id="new-camp-name" class="form-input" placeholder="Campaign name..."></div>
-      <div class="form-group"><input id="new-camp-desc" class="form-input" placeholder="Description (optional)..."></div>
-      <button class="btn btn-blood" onclick="createCampaign()">Create Campaign</button>
-    </div>`;
-    return;
-  }
-  list.innerHTML=`
-    <div class="panel panel-dm mb-4">
-      <div class="panel-title panel-title-dm">✦ Create New Campaign</div>
-      <div class="flex gap-2 flex-wrap">
-        <input id="new-camp-name" class="form-input flex-1" placeholder="Campaign name..." style="min-width:160px">
-        <button class="btn btn-blood btn-sm" onclick="createCampaign()">+ Create</button>
+<!-- Custom Skill Modal -->
+<div class="modal-bg" id="modal-custom-skill">
+  <div class="modal">
+    <div class="modal-title">Add Custom Skill</div>
+    
+    <div class="form-row">
+      <div class="form-field"><label>Name</label><input type="text" id="csk-name" placeholder="Skill name..."></div>
+      <div class="form-field"><label>Type</label>
+        <select id="csk-type">
+          <option>Qi Skill</option><option>Soul Skill</option><option>Cultivation Technique</option><option>Mythic Art</option>
+        </select>
       </div>
     </div>
-    ${camps.map(c=>`
-      <div class="camp-card mb-3">
-        <div><div class="font-cinzel" style="font-size:13px;font-weight:700;color:var(--paper);margin-bottom:2px">${c.name}</div>
-        <div style="font-family:'Cinzel',serif;font-size:8px;color:rgba(240,232,216,0.3);margin-top:2px">Code: ${c.invite_code}</div></div>
-        <button class="btn btn-blood btn-xs" onclick="enterCampaign('${c.id}','dm')">DM Screen →</button>
-      </div>`).join('')}`;
-}
-
-async function createCampaign(){
-  const nameEl = document.getElementById('new-camp-name');
-  const name = nameEl?.value.trim();
-  if(!name) return;
-  const desc = document.getElementById('new-camp-desc')?.value || '';
-
-  // Step 1: create campaign
-  const { data: camp, error: campErr } = await sb
-    .from('campaigns')
-    .insert({ name, description: desc, dm_id: currentUser.id })
-    .select()
-    .single();
-
-  if(campErr) {
-    console.error('Campaign create error:', campErr);
-    alert('Error creating campaign: ' + campErr.message);
-    return;
-  }
-
-  // Step 2: add DM as member
-  const { error: memberErr } = await sb
-    .from('campaign_members')
-    .insert({ campaign_id: camp.id, user_id: currentUser.id, role: 'dm' });
-
-  if(memberErr) {
-    console.error('Member insert error:', memberErr);
-  }
-
-  if(nameEl) nameEl.value = '';
-  await showDMHub();
-}
-
-async function loadDMData(campId){
-  const [npcRes,noteRes,charRes]=await Promise.all([
-    sb.from('npcs').select('*').eq('campaign_id',campId),
-    sb.from('dm_notes').select('*').eq('campaign_id',campId).order('created_at',{ascending:false}),
-    sb.from('characters').select('*').eq('campaign_id',campId),
-  ]);
-  campaignNpcs=npcRes.data||[];
-  dmNotes=noteRes.data||[];
-  dmCharacters=charRes.data||[];
-  renderNotes();renderDMPlayers();
-}
-
-// ═══════════════════════════════════════════════════════
-//  CHARACTER SHEET
-// ═══════════════════════════════════════════════════════
-function populateCharSheet(c){
-  document.getElementById('c-realm').textContent=c.cultivation_realm||'Qi Condensation';
-  document.getElementById('c-stage').textContent=(c.cultivation_stage||'Early')+' Stage';
-  document.getElementById('c-name').textContent=c.name||'—';
-  document.getElementById('c-title').textContent=c.title||'—';
-  document.getElementById('c-sect').textContent=c.sect||'—';
-  document.getElementById('c-element').textContent=c.element||'—';
-  document.getElementById('c-karma').textContent=(c.karma>0?'+':'')+c.karma;
-  document.getElementById('c-ac').textContent=c.ac;
-  document.getElementById('c-speed').textContent=c.speed+' ft';
-  document.getElementById('c-init').textContent='+'+c.initiative;
-  document.getElementById('c-prof').textContent='+'+c.proficiency;
-  document.getElementById('c-level').textContent=c.level;
-  document.getElementById('c-stones').textContent=(c.spirit_stones||0).toLocaleString();
-  // Bars
-  const hpPct=(c.hp/c.max_hp)*100;
-  document.getElementById('c-hp-text').textContent=`${c.hp} / ${c.max_hp}`;
-  document.getElementById('c-hp-bar').style.width=hpPct+'%';
-  document.getElementById('c-hp-bar').style.background=hpColor(c.hp/c.max_hp);
-  const qiPct=(c.qi_current/c.qi_max)*100;
-  document.getElementById('c-qi-text').textContent=`${c.qi_current.toLocaleString()} / ${c.qi_max.toLocaleString()}`;
-  document.getElementById('c-qi-bar').style.width=qiPct+'%';
-  const sPct=(c.soul_current/c.soul_max)*100;
-  document.getElementById('c-soul-text').textContent=`${c.soul_current.toLocaleString()} / ${c.soul_max.toLocaleString()}`;
-  document.getElementById('c-soul-bar').style.width=sPct+'%';
-  // Abilities
-  const stats=['strength','dexterity','constitution','intelligence','wisdom','charisma'];
-  const labels=['STR','DEX','CON','INT','WIS','CHA'];
-  document.getElementById('ability-grid').innerHTML=stats.map((s,i)=>`
-    <div class="ability-box">
-      <div class="ability-label">${labels[i]}</div>
-      <div class="ability-score">${c[s]}</div>
-      <div class="ability-mod">${abilityMod(c[s])}</div>
-    </div>`).join('');
-  // Equipment
-  const equipped=(c.inventory||[]).filter(i=>i.is_equipped);
-  document.getElementById('c-equipment').innerHTML=equipped.length
-    ? equipped.map(inv=>`<div class="stat-row"><span class="stat-l capitalize">${inv.slot||inv.item?.type||'—'}</span><span class="stat-v" style="font-size:10px">${inv.item?.name||'—'}</span></div>`).join('')
-    : '<div class="text-muted italic text-xs">No equipment equipped.</div>';
-  // Quest flags
-  const flags=c.quest_flags||{};
-  document.getElementById('c-quests').innerHTML=Object.entries(flags).map(([f,done])=>`
-    <div class="flex items-center gap-2" style="padding:5px 0;border-bottom:1px solid rgba(39,39,42,0.3)">
-      <span style="font-size:13px">${done?'✅':'🔲'}</span>
-      <span style="font-family:'Cinzel',serif;font-size:9px;color:${done?'rgb(52,211,153)':'rgba(240,232,216,0.4)'}">${f.replace(/_/g,' ')}</span>
-    </div>`).join('')||'<div class="text-muted italic text-xs">No quest flags set.</div>';
-  // Stats panel
-  renderStatsPanel(c);
-  // Material stash
-  (c.material_stash||[]).forEach(m=>{materialStash[m.material]=m.quantity});
-  // Journal
-  document.getElementById('journal-text').value=c.journal||'';
-}
-
-function renderStatsPanel(c){
-  const stats=[
-    {icon:'❤️',name:'Hit Points',     val:c.hp,            sub:`Max: ${c.max_hp}`,       pct:c.hp/c.max_hp,           color:'#b02020'},
-    {icon:'💧',name:'Qi Reserve',     val:c.qi_current,    sub:`Max: ${c.qi_max}`,        pct:c.qi_current/c.qi_max,   color:'#5ba0d8'},
-    {icon:'🔮',name:'Soul Energy',    val:c.soul_current,  sub:`Max: ${c.soul_max}`,      pct:c.soul_current/c.soul_max,color:'#b07ada'},
-    {icon:'🛡️',name:'Armor Class',   val:c.ac,            sub:'Defense',                pct:c.ac/30,                 color:'#3a9968'},
-    {icon:'💨',name:'Speed',          val:c.speed+'ft',    sub:'Per round',               pct:c.speed/60,              color:'#5ba0d8'},
-    {icon:'⚡',name:'Initiative',     val:'+'+c.initiative,sub:'DEX bonus',               pct:c.initiative/10,         color:'#c9a227'},
-    {icon:'⭐',name:'Proficiency',    val:'+'+c.proficiency,sub:'Bonus',                  pct:c.proficiency/9,         color:'#c9a227'},
-    {icon:'📊',name:'Level',          val:c.level,         sub:'Character level',         pct:c.level/20,              color:'#888'},
-    {icon:'🧘',name:'WIS Save',       val:'+'+(c.proficiency+(Math.floor((c.wisdom-10)/2))),sub:'Proficiency + WIS',pct:0.7,color:'#c9a227'},
-  ];
-  document.getElementById('stats-grid').innerHTML=stats.map(s=>`
-    <div class="panel" style="text-align:center">
-      <div style="font-size:24px;margin-bottom:4px">${s.icon}</div>
-      <div style="font-family:'Cinzel',serif;font-size:8px;letter-spacing:2px;color:rgba(240,232,216,0.4);margin-bottom:4px;text-transform:uppercase">${s.name}</div>
-      <div style="font-family:'Cinzel Decorative',serif;font-size:26px;color:var(--gold)">${typeof s.val==='number'?s.val.toLocaleString():s.val}</div>
-      <div style="font-family:'Cinzel',serif;font-size:8px;color:rgba(240,232,216,0.3);margin-bottom:6px">${s.sub}</div>
-      <div class="bar"><div class="bar-fill" style="width:${Math.min(100,(s.pct||0)*100)}%;background:${s.color}"></div></div>
-    </div>`).join('');
-}
-
-// ═══════════════════════════════════════════════════════
-//  SKILLS
-// ═══════════════════════════════════════════════════════
-function setSkillType(t,btn){
-  skillTypeF=t;
-  document.querySelectorAll('#p-skills .f-btn').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
-  renderSkills();
-}
-function renderSkills(){
-  const q=(document.getElementById('skill-search').value||'').toLowerCase();
-  let list=allSkills.filter(s=>skillTypeF==='all'||(s.type||'').toLowerCase()===skillTypeF.toLowerCase());
-  if(q)list=list.filter(s=>(s.name+s.description+(s.subcategory||'')).toLowerCase().includes(q));
-  document.getElementById('skill-count').textContent=list.length+' skills';
-  document.getElementById('skills-grid').innerHTML=list.map(s=>{
-    const dnd=s.dnd_effect?`<div style="margin-top:7px;padding:6px 9px;background:rgba(24,24,27,0.6);border:1px solid rgba(120,53,15,0.15);border-radius:2px">
-      <div style="font-family:'Cinzel',serif;font-size:7px;letter-spacing:2px;color:rgba(201,162,39,0.5);margin-bottom:3px;text-transform:uppercase">D&D</div>
-      ${s.dnd_action?`<span style="color:#7aabda;font-size:11px">${s.dnd_action} · </span>`:''}
-      <span style="font-size:11px;color:rgba(240,232,216,0.6)">${s.dnd_effect}</span>
-      ${s.dnd_cost?`<span style="color:var(--gold);font-size:10px"> · ${s.dnd_cost}</span>`:''}
-    </div>`:'';
-    return `<div class="card">
-      <div class="card-name">${s.name}</div>
-      <div class="tags">${rankTag(s.rank)}${typeTag(s.type)}${s.subcategory?`<span class="tag" style="color:rgba(240,232,216,0.35);border-color:rgba(63,63,70,0.3)">${s.subcategory}</span>`:''}${s.rarity?`<span class="tag" style="color:rgba(201,162,39,0.6);border-color:rgba(120,53,15,0.25)">${s.rarity}</span>`:''}</div>
-      <div class="card-desc">${s.description}</div>
-      ${s.effect?`<div class="card-effect">⚡ ${s.effect}</div>`:''}
-      ${dnd}
-      ${s.flair_note?`<div class="card-flair">「${s.flair_note}」</div>`:''}
-    </div>`;
-  }).join('')||'<div style="color:rgba(240,232,216,0.3);font-style:italic;padding:20px">No skills found.</div>';
-}
-
-// ═══════════════════════════════════════════════════════
-//  ITEMS
-// ═══════════════════════════════════════════════════════
-function setItemType(t,btn){
-  itemTypeF=t;
-  document.querySelectorAll('#p-inventory .f-btn').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
-  renderItems();
-}
-function renderItems(){
-  const q=(document.getElementById('inv-search').value||'').toLowerCase();
-  let list=allItems.filter(i=>itemTypeF==='all'||(i.type||'').toLowerCase().replace('_',' ')===itemTypeF.toLowerCase());
-  if(q)list=list.filter(i=>(i.name+(i.description||'')).toLowerCase().includes(q));
-  document.getElementById('inv-count').textContent=list.length+' items';
-  document.getElementById('items-grid').innerHTML=list.map(i=>`
-    <div class="card">
-      <div class="card-name">${i.name}</div>
-      <div class="tags">${rankTag(i.rank)}${rarityTag(i.rarity)}${typeTag(i.type)}${i.energy?`<span class="tag tag-qi">${i.energy}</span>`:''}</div>
-      <div class="card-desc">${i.description}</div>
-      ${i.effect?`<div class="card-effect">⚡ ${i.effect}</div>`:''}
-      ${i.usage_notes?`<div style="margin-top:5px;font-size:11px;color:rgba(240,232,216,0.35);font-style:italic">📝 ${i.usage_notes}</div>`:''}
-      ${dndBlock(i)}
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:7px;border-top:1px solid rgba(39,39,42,0.3)">
-        <span style="font-family:'Cinzel',serif;font-size:10px;color:var(--gold)">🔶 ${(i.price||1000).toLocaleString()}</span>
-        ${i.is_craftable?'<span class="tag tag-mat">Craftable</span>':''}
+    <div class="form-row">
+      <div class="form-field"><label>Rank</label>
+        <select id="csk-rank"><option>D</option><option>C</option><option>B</option><option>A</option><option>S</option><option>SS</option></select>
       </div>
-    </div>`).join('')||'<div style="color:rgba(240,232,216,0.3);font-style:italic;padding:20px">No items found.</div>';
-}
-
-// ═══════════════════════════════════════════════════════
-//  COMPANIONS
-// ═══════════════════════════════════════════════════════
-function setCompType(t,btn){
-  compTypeF=t;
-  document.querySelectorAll('#p-companions .f-btn').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
-  renderCompanions();
-}
-function renderCompanions(){
-  const q=(document.getElementById('comp-search').value||'').toLowerCase();
-  const catLabels={'Divine Beast':'✦ Divine Beasts','Elemental Spirit Companion':'⚡ Elemental Spirits','Lesser Spirit Companion':'🌿 Lesser Spirits'};
-  const cats=['Divine Beast','Elemental Spirit Companion','Lesser Spirit Companion'];
-  let html='';
-  cats.forEach(cat=>{
-    let list=allCompanions.filter(c=>c.category===cat);
-    if(compTypeF!=='all'&&cat!==compTypeF)return;
-    if(q)list=list.filter(c=>(c.name+(c.element||[]).join('')+(c.description||'')).toLowerCase().includes(q));
-    if(!list.length)return;
-    html+=`<div style="margin-bottom:24px">
-      <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:rgba(201,162,39,0.45);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid rgba(120,53,15,0.1)">${catLabels[cat]}</div>
-      <div class="grid-cards">${list.map(c=>{
-        const abilities=(Array.isArray(c.abilities)?c.abilities:(typeof c.abilities==='string'?JSON.parse(c.abilities):[]));
-        return `<div class="card">
-          <div class="card-name">${c.name}</div>
-          <div class="tags">${typeTag(c.category)}<span class="tag tag-s">${c.rank_range||c.rankRange||''}</span>${(c.element||[]).map(e=>`<span class="tag tag-cult">${e}</span>`).join('')}</div>
-          <div class="card-desc">${c.description}</div>
-          ${c.special?`<div class="card-effect">✦ ${c.special}</div>`:''}
-          <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">
-            ${abilities.map(a=>`<div style="padding:5px 8px;background:rgba(39,39,42,0.3);border:1px solid rgba(63,63,70,0.2);border-radius:2px">
-              <span style="font-family:'Cinzel',serif;font-size:9px;font-weight:700;color:var(--gold-l)">${a.name}</span>
-              ${a.rank?`<span style="font-size:8px;color:rgb(176,32,32);margin-left:5px">[${a.rank}]</span>`:''}
-              <div style="font-size:11px;color:rgba(240,232,216,0.45);margin-top:2px">${a.description}</div>
-            </div>`).join('')}
-          </div>
-          ${(c.evolution||c.evolutionChain||[]).length?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:7px">${(c.evolution||c.evolutionChain||[]).map((e,i,arr)=>`<span style="font-family:'Cinzel',serif;font-size:8px;color:rgba(201,162,39,0.55);padding:2px 6px;border:1px solid rgba(120,53,15,0.18);border-radius:2px">${e}</span>${i<arr.length-1?'<span style="color:rgba(201,162,39,0.25);font-size:9px">›</span>':''}`).join('')}</div>`:''}
-          ${c.dnd_cr?`<div style="margin-top:7px;padding:5px 8px;background:rgba(24,24,27,0.6);border:1px solid rgba(120,53,15,0.15);border-radius:2px;font-size:11px">
-            <div style="font-family:'Cinzel',serif;font-size:7px;letter-spacing:2px;color:rgba(201,162,39,0.45);margin-bottom:2px;text-transform:uppercase">D&D</div>
-            <span style="color:rgba(240,232,216,0.5)">${c.dnd_cr} · ${c.dnd_hp}</span>
-          </div>`:''}
-          ${c.flair_note?`<div class="card-flair">「${c.flair_note}」</div>`:''}
-        </div>`;
-      }).join('')}</div>
-    </div>`;
-  });
-  document.getElementById('companions-container').innerHTML=html||'<div style="color:rgba(240,232,216,0.3);font-style:italic;padding:20px">No companions found.</div>';
-}
-
-// ═══════════════════════════════════════════════════════
-//  ALCHEMY
-// ═══════════════════════════════════════════════════════
-function renderAlchemy(){renderMaterials();renderRecipes()}
-function renderMaterials(){
-  document.getElementById('material-stash').innerHTML=MATERIALS.map(name=>`
-    <div class="flex items-center justify-between" style="padding:5px 0;border-bottom:1px solid rgba(39,39,42,0.25)">
-      <span style="font-family:'Cinzel',serif;font-size:9px;color:rgba(240,232,216,0.65);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${name}</span>
-      <div class="flex items-center gap-1" style="margin-left:8px;flex-shrink:0">
-        <span style="font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:rgb(52,211,153);width:22px;text-align:center">${materialStash[name]||0}</span>
-        <button onclick="adjMat('${name}',1)"  style="width:22px;height:22px;background:rgba(6,78,59,0.2);border:1px solid rgba(6,95,70,0.3);border-radius:2px;color:rgb(52,211,153);font-size:12px;font-weight:700;cursor:pointer">+</button>
-        <button onclick="adjMat('${name}',-1)" style="width:22px;height:22px;background:rgba(39,39,42,0.3);border:1px solid rgba(63,63,70,0.3);border-radius:2px;color:rgb(161,161,170);font-size:12px;cursor:pointer">−</button>
+      <div class="form-field"><label>Rarity</label>
+        <select id="csk-rarity"><option>Common</option><option>Rare</option><option>Legendary</option><option>Mythic</option><option>Immortal</option></select>
       </div>
-    </div>`).join('');
-}
-function adjMat(name,d){
-  materialStash[name]=Math.max(0,(materialStash[name]||0)+d);
-  if(currentCharacter){
-    sb.from('material_stash').upsert({character_id:currentCharacter.id,material:name,quantity:materialStash[name]},{onConflict:'character_id,material'});
-  }
-  renderMaterials();renderRecipes();
-}
-function canCraft(r){return r.ingredients.every(i=>(materialStash[i.name]||0)>=i.qty)}
-function renderRecipes(){
-  document.getElementById('recipes-list').innerHTML=RECIPES.map((r,idx)=>{
-    const ok=canCraft(r);
-    const ings=r.ingredients.map(i=>{
-      const have=(materialStash[i.name]||0)>=i.qty;
-      return `<span class="ing-chip ${have?'ing-have':'ing-miss'}">${have?'✓':'✗'} ${i.qty}× ${i.name}</span>`;
-    }).join('');
-    return `<div class="card mb-3">
-      <div class="flex items-center justify-between mb-2">
-        <div class="card-name" style="margin-bottom:0">${r.name}</div>
-        ${rarityTag(r.rarity)}
+    </div>
+    <div class="form-field" style="margin-bottom:12px;"><label>Description</label><textarea id="csk-desc" rows="3" placeholder="Describe the skill..."></textarea></div>
+    <div class="form-field" style="margin-bottom:14px;"><label>Effect</label><textarea id="csk-effect" rows="2" placeholder="Game effect..."></textarea></div>
+    <div class="btn-row">
+      <button class="btn" onclick="saveCustomSkill()">Add Skill</button>
+      <button class="btn btn-danger" onclick="closeModal('modal-custom-skill')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Item Modal -->
+<div class="modal-bg" id="modal-custom-item">
+  <div class="modal">
+    <div class="modal-title">Add Custom Item</div>
+    
+    <div class="form-row">
+      <div class="form-field"><label>Name</label><input type="text" id="citm-name" placeholder="Item name..."></div>
+      <div class="form-field"><label>Type</label>
+        <select id="citm-type">
+          <option>Weapon</option><option>Armor</option><option>Flame</option>
+          <option>Soul</option><option>Core</option>
+          <option>Artifact</option><option>Utility Item</option><option>Cultivation Pill</option>
+        </select>
       </div>
-      <div style="flex-wrap:wrap;display:flex;gap:2px;margin-bottom:8px">${ings}</div>
-      <div class="flex items-center justify-between">
-        <span style="font-family:'Cinzel',serif;font-size:9px;color:rgba(240,232,216,0.35)">Success: ${r.successRate}%</span>
-        <button onclick="craftPill(${idx})" ${ok?'':'disabled'} style="padding:6px 14px;font-family:'Cinzel',serif;font-size:9px;letter-spacing:1.5px;font-weight:700;text-transform:uppercase;border-radius:2px;cursor:pointer;border:1px solid;transition:all .2s;${ok?'background:rgba(120,53,15,0.2);border-color:rgba(180,83,9,0.4);color:var(--gold)':'background:rgba(39,39,42,0.2);border-color:rgba(63,63,70,0.2);color:rgba(240,232,216,0.25);cursor:not-allowed'}">
-          ${ok?'⚗️ Craft':'Missing Ingredients'}
-        </button>
+    </div>
+    <div class="form-row">
+      <div class="form-field"><label>Rank</label>
+        <select id="citm-rank"><option>D</option><option>C</option><option>B</option><option>A</option><option>S</option><option>Growth</option></select>
       </div>
-    </div>`;
-  }).join('');
-}
-function craftPill(idx){
-  const r=RECIPES[idx];if(!canCraft(r))return;
-  r.ingredients.forEach(i=>materialStash[i.name]-=i.qty);
-  const roll=Math.random()*100;
-  const ok=roll<=r.successRate;
-  const res=document.getElementById('alchemy-result');
-  res.className=ok?'success-msg mb-3':'error-msg mb-3';
-  res.textContent=ok?`✦ Success! Crafted ${r.name} (${r.rarity}) — Roll: ${Math.round(roll)}%`:`✗ Failed — Roll: ${Math.round(roll)}% (needed ≤${r.successRate}%)`;
-  res.classList.remove('hidden');
-  if(currentCharacter){
-    r.ingredients.forEach(i=>sb.from('material_stash').upsert({character_id:currentCharacter.id,material:i.name,quantity:materialStash[i.name]},{onConflict:'character_id,material'}));
-  }
-  renderMaterials();renderRecipes();
-}
+      <div class="form-field"><label>Energy</label>
+        <select id="citm-energy"><option>Qi</option><option>Soul</option><option>Mixed</option><option>Fire / Soul</option><option>Void</option><option>None</option></select>
+      </div>
+    </div>
+    <div class="form-row-3" style="margin-bottom:12px;">
+      <div class="form-field"><label>ATK bonus</label><input type="number" id="citm-b-attack" value="0"></div>
+      <div class="form-field"><label>DEF bonus</label><input type="number" id="citm-b-defense" value="0"></div>
+      <div class="form-field"><label>STR bonus</label><input type="number" id="citm-b-strength" value="0"></div>
+      <div class="form-field"><label>AGI bonus</label><input type="number" id="citm-b-agility" value="0"></div>
+      <div class="form-field"><label>END bonus</label><input type="number" id="citm-b-endurance" value="0"></div>
+      <div class="form-field"><label>INT bonus</label><input type="number" id="citm-b-intelligence" value="0"></div>
+    </div>
+    <!-- Image upload -->
+    <div class="form-field" style="margin-bottom:14px;">
+      <label>Item Image (optional)</label>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:4px;">
+        <label for="citm-img-upload" class="btn" style="cursor:pointer;margin:0;">📷 Upload Image</label>
+        <input type="file" id="citm-img-upload" accept="image/*" style="display:none" onchange="previewCustomItemImg(event)">
+        <button class="btn btn-danger" onclick="clearCustomItemImg()">Clear</button>
+      </div>
+      <div id="citm-img-preview" style="margin-top:8px;display:none;">
+        <img id="citm-img-thumb" src="" style="max-height:80px;border-radius:6px;border:1px solid var(--border);">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="saveCustomItem()">Add Item</button>
+      <button class="btn btn-danger" onclick="closeModal('modal-custom-item')">Cancel</button>
+    </div>
+  </div>
+</div>
 
-// ═══════════════════════════════════════════════════════
-//  MAP
-// ═══════════════════════════════════════════════════════
-async function loadMapPins(campId){
-  const {data}=await sb.from('map_pins').select('*').eq('campaign_id',campId).eq('is_player_visible',true);
-  mapPins=data||[];
-  renderPins();
-}
-function loadMapImg(e){
-  const file=e.target.files?.[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=ev=>{
-    const img=document.getElementById('map-img');
-    img.src=ev.target.result;img.style.display='block';
-    document.getElementById('map-placeholder').style.display='none';
-    mapLoaded=true;
-  };
-  reader.readAsDataURL(file);
-}
-function togglePinMode(){
-  pinModeOn=!pinModeOn;
-  const btn=document.getElementById('pin-mode-btn');
-  btn.textContent='📍 Pin Mode: '+(pinModeOn?'ON':'OFF');
-  btn.className=pinModeOn?'btn btn-gold btn-sm':'btn btn-ghost btn-sm';
-  document.getElementById('map-wrap').style.cursor=pinModeOn&&mapLoaded?'crosshair':'default';
-}
-function handleMapClick(e){
-  if(!pinModeOn||!mapLoaded)return;
-  const wrap=document.getElementById('map-wrap');
-  const rect=wrap.getBoundingClientRect();
-  pendingPinX=((e.clientX-rect.left)/rect.width)*100;
-  pendingPinY=((e.clientY-rect.top)/rect.height)*100;
-  document.getElementById('pin-label-input').value='';
-  document.getElementById('pin-note-input').value='';
-  selectedPinIcon='📍';
-  document.querySelectorAll('.icon-opt').forEach(o=>o.classList.remove('sel'));
-  document.querySelector('.icon-opt[data-icon="📍"]').classList.add('sel');
-  document.getElementById('pin-modal').classList.add('open');
-}
-function selectPinIcon(el){
-  document.querySelectorAll('.icon-opt').forEach(o=>o.classList.remove('sel'));
-  el.classList.add('sel');selectedPinIcon=el.dataset.icon;
-}
-function closePinModal(){document.getElementById('pin-modal').classList.remove('open')}
-async function confirmPin(){
-  const label=document.getElementById('pin-label-input').value.trim()||'Pin';
-  const note=document.getElementById('pin-note-input').value.trim();
-  const pin={label,note,icon:selectedPinIcon,x_percent:pendingPinX,y_percent:pendingPinY,is_player_visible:true,campaign_id:currentCampaign?.id,created_by:currentUser?.id};
-  if(currentCampaign){
-    const {data}=await sb.from('map_pins').insert(pin).select().single();
-    if(data)mapPins.push(data);
-  } else {
-    pin.id=Date.now().toString();mapPins.push(pin);
-  }
-  closePinModal();renderPins();
-}
-function renderPins(){
-  const layer=document.getElementById('pins-layer');
-  const wrap=document.getElementById('pin-list-wrap');
-  layer.innerHTML=mapPins.map(p=>`
-    <div class="pin" style="left:${p.x_percent}%;top:${p.y_percent}%">
-      ${p.note?`<div class="pin-tooltip">${p.note}</div>`:''}
-      <div class="pin-icon">${p.icon||'📍'}</div>
-      <div class="pin-label">${p.label}</div>
-    </div>`).join('');
-  if(!mapPins.length){wrap.classList.add('hidden');return}
-  wrap.classList.remove('hidden');
-  document.getElementById('pin-list').innerHTML=mapPins.map((p,i)=>`
-    <div class="flex items-center justify-between" style="padding:6px 0;border-bottom:1px solid rgba(39,39,42,0.3)">
-      <div><span style="font-family:'Cinzel',serif;font-size:11px;color:var(--paper)">${p.icon} ${p.label}</span>${p.note?`<span style="font-size:11px;color:rgba(240,232,216,0.4);font-style:italic;margin-left:8px">${p.note}</span>`:''}</div>
-      <button onclick="deletePin(${i})" style="background:transparent;border:none;color:rgba(240,232,216,0.3);font-size:14px;cursor:pointer">✕</button>
-    </div>`).join('');
-}
-async function deletePin(i){
-  const pin=mapPins[i];
-  if(pin.id&&currentCampaign) await sb.from('map_pins').delete().eq('id',pin.id);
-  mapPins.splice(i,1);renderPins();
-}
-function clearPins(){if(!mapPins.length||confirm('Clear all pins?')){mapPins=[];renderPins()}}
 
-// ═══════════════════════════════════════════════════════
-//  JOURNAL
-// ═══════════════════════════════════════════════════════
-async function saveJournal(){
-  const content=document.getElementById('journal-text').value;
-  if(!currentCharacter)return;
-  await sb.from('characters').update({journal:content}).eq('id',currentCharacter.id);
-}
-document.getElementById('journal-text').addEventListener('blur',saveJournal);
+<!-- Settings Modal -->
+<div class="modal-bg" id="modal-settings">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-title">⚙ Settings</div>
+    
 
-// ═══════════════════════════════════════════════════════
-//  DM — INITIATIVE
-// ═══════════════════════════════════════════════════════
-const DEFAULT_COMBATANTS=[
-  {id:'1',name:'Wei Liangming',initiative:18,hp:84,maxHp:100,ac:17,isPlayer:true,status:'ok'},
-  {id:'2',name:'Party Member 2',initiative:14,hp:70,maxHp:80,ac:15,isPlayer:true,status:'ok'},
-  {id:'3',name:'Party Member 3',initiative:12,hp:90,maxHp:90,ac:16,isPlayer:true,status:'ok'},
-  {id:'4',name:'Party Member 4',initiative:10,hp:65,maxHp:75,ac:14,isPlayer:true,status:'ok'},
-];
-function resetCombat(){combatants=DEFAULT_COMBATANTS.map(c=>({...c}));round=1;turnIdx=0;renderInitTable()}
-function renderInitTable(){
-  const sorted=[...combatants].sort((a,b)=>b.initiative-a.initiative);
-  const cur=sorted[turnIdx%sorted.length];
-  document.getElementById('dm-round').textContent=round;
-  document.getElementById('dm-turn-name').textContent=cur?.name||'—';
-  const statusLabel={ok:'Healthy',hurt:'Wounded',crit:'Critical',dead:'Dead'};
-  const statusChip={ok:'chip-ok',hurt:'chip-hurt',crit:'chip-crit',dead:'chip-dead'};
-  document.getElementById('init-body').innerHTML=sorted.map((c,i)=>{
-    const isActive=sorted[turnIdx%sorted.length]?.id===c.id;
-    const pct=c.hp/c.maxHp;
-    return `<tr class="${isActive?'init-active':''}">
-      <td><span class="init-val">${c.initiative}</span></td>
-      <td><span style="font-family:'Cinzel',serif;font-weight:700;font-size:11px;color:${c.isPlayer?'rgb(52,211,153)':'var(--paper)'}">${c.isPlayer?'⚔ ':''}${c.name}</span></td>
-      <td>
-        <span class="hp-text">${c.hp}/${c.maxHp}</span>
-        <div style="width:60px;height:2px;background:rgba(39,39,42,0.5);border-radius:1px;margin-top:2px"><div style="width:${Math.max(0,pct*100)}%;height:100%;border-radius:1px;background:${hpColor(pct)}"></div></div>
-      </td>
-      <td style="font-family:'Cinzel',serif;font-size:11px;color:rgba(240,232,216,0.5)">${c.ac}</td>
-      <td><span class="chip ${statusChip[c.status]||'chip-ok'}" style="font-size:7px">${statusLabel[c.status]||c.status}</span></td>
-      <td>
-        <div style="display:flex;gap:4px;flex-wrap:wrap">
-          <button onclick="dmgC('${c.id}')" class="btn btn-blood btn-xs" style="min-height:28px;padding:4px 8px">Dmg</button>
-          <button onclick="healC('${c.id}')" class="btn btn-jade btn-xs" style="min-height:28px;padding:4px 8px">Heal</button>
-          <button onclick="cycleC('${c.id}')" class="btn btn-ghost btn-xs" style="min-height:28px;padding:4px 8px">Status</button>
-          <button onclick="removeC('${c.id}')" class="btn btn-ghost btn-xs" style="min-height:28px;padding:4px 8px">✕</button>
-        </div>
-      </td>
-    </tr>`;
-  }).join('')||`<tr><td colspan="6" style="text-align:center;padding:30px;color:rgba(240,232,216,0.25);font-style:italic">No combatants. Use + Add or send from Encounter Builder.</td></tr>`;
-}
-function nextTurn(){
-  if(!combatants.length)return;
-  const sorted=[...combatants].sort((a,b)=>b.initiative-a.initiative);
-  turnIdx=(turnIdx+1)%sorted.length;
-  if(turnIdx===0)round++;
-  renderInitTable();
-}
-function showAddCombatant(){
-  const f=document.getElementById('add-combatant-form');
-  f.style.display='flex';f.classList.remove('hidden');
-}
-function confirmAddCombatant(){
-  const name=document.getElementById('nc-name').value.trim();
-  const init=parseInt(document.getElementById('nc-init').value)||0;
-  const hp=parseInt(document.getElementById('nc-hp').value)||50;
-  const ac=parseInt(document.getElementById('nc-ac').value)||12;
-  if(!name)return;
-  combatants.push({id:Date.now()+'',name,initiative:init,hp,maxHp:hp,ac,isPlayer:false,status:'ok'});
-  combatants.sort((a,b)=>b.initiative-a.initiative);
-  ['nc-name','nc-init','nc-hp','nc-ac'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('add-combatant-form').classList.add('hidden');
-  renderInitTable();
-}
-function dmgC(id){
-  const d=parseInt(prompt('Damage amount:')||'0');if(!d)return;
-  combatants=combatants.map(c=>{
-    if(c.id!==id)return c;
-    const hp=Math.max(0,c.hp-d);
-    const pct=hp/c.maxHp;
-    return {...c,hp,status:pct<=0?'dead':pct<0.25?'crit':pct<0.5?'hurt':'ok'};
-  });renderInitTable();
-}
-function healC(id){
-  const h=parseInt(prompt('Heal amount:')||'0');if(!h)return;
-  combatants=combatants.map(c=>{
-    if(c.id!==id)return c;
-    const hp=Math.min(c.maxHp,c.hp+h);
-    return {...c,hp,status:hp/c.maxHp>0.5?'ok':hp/c.maxHp>0.25?'hurt':'crit'};
-  });renderInitTable();
-}
-function cycleC(id){
-  const s=['ok','hurt','crit','dead'];
-  combatants=combatants.map(c=>c.id!==id?c:{...c,status:s[(s.indexOf(c.status)+1)%s.length]});
-  renderInitTable();
-}
-function removeC(id){combatants=combatants.filter(c=>c.id!==id);if(turnIdx>=combatants.length)turnIdx=0;renderInitTable()}
-
-// ═══════════════════════════════════════════════════════
-//  DM — ENCOUNTER BUILDER
-// ═══════════════════════════════════════════════════════
-function renderEncPool(){
-  const q=(document.getElementById('enc-search').value||'').toLowerCase();
-  const list=ENEMIES.filter(e=>!q||e.name.toLowerCase().includes(q));
-  document.getElementById('enc-pool').innerHTML=list.map(e=>`
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(39,39,42,0.3)">
+    <!-- Appearance -->
+    <div style="font-family:'Cinzel',serif;font-size:0.62rem;letter-spacing:0.15em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:12px;">Appearance</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;margin-bottom:20px;">
       <div>
-        <div style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;color:var(--paper)">${e.name}</div>
-        <div style="font-size:10px;color:rgba(240,232,216,0.35);margin-top:1px">${e.hp} HP · AC ${e.ac} · ${e.note}</div>
+        <div style="font-family:'Cinzel',serif;font-size:0.82rem;color:var(--text);">Light Mode</div>
+        <div style="font-size:0.78rem;color:var(--text-dim);margin-top:2px;">Switch to a brighter parchment theme</div>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-        <span style="font-family:'Cinzel',serif;font-size:9px;color:rgb(248,113,113)">CR ${e.cr}</span>
-        <button onclick="addToEnc('${e.name}')" class="btn btn-blood btn-xs" style="min-height:28px;padding:4px 10px">+</button>
+      <label class="toggle-switch">
+        <input type="checkbox" id="setting-light-mode" onchange="applySettings()">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <!-- Character Export/Import -->
+    <div style="font-family:'Cinzel',serif;font-size:0.62rem;letter-spacing:0.15em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:12px;">Character Data</div>
+    <div style="padding:12px 14px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;margin-bottom:20px;">
+      <div style="font-family:'Cinzel',serif;font-size:0.82rem;color:var(--text);margin-bottom:8px;">Export or import your full character save</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="exportCharacter();closeModal('modal-settings')" style="flex:1;">⬇ Export Character</button>
+        <button class="btn btn-soul" onclick="importCharacter();closeModal('modal-settings')" style="flex:1;">⬆ Import Character</button>
       </div>
-    </div>`).join('');
-}
-function addToEnc(name){const e=ENEMIES.find(x=>x.name===name);if(e)encList.push({...e});updateEncList()}
-function clearEnc(){encList=[];updateEncList()}
-function updateEncList(){
-  const totalXp=encList.reduce((s,e)=>s+e.xp,0);
-  document.getElementById('enc-xp').textContent=totalXp.toLocaleString()+' XP';
-  document.getElementById('enc-list').innerHTML=encList.length
-    ? encList.map((e,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(39,39,42,0.25)">
-        <div><div style="font-family:'Cinzel',serif;font-size:11px;color:var(--paper)">${e.name}</div><div style="font-size:10px;color:rgba(240,232,216,0.3)">${e.hp} HP · CR ${e.cr}</div></div>
-        <button onclick="encList.splice(${i},1);updateEncList()" style="background:transparent;border:none;color:rgba(240,232,216,0.3);font-size:14px;cursor:pointer">✕</button>
-      </div>`).join('')
-    : '<div style="text-align:center;padding:20px;color:rgba(240,232,216,0.2);font-style:italic;font-size:13px">Add enemies from the pool</div>';
-  const diff=totalXp<400?['TRIVIAL','diff-trivial']:totalXp<800?['EASY','diff-easy']:totalXp<1600?['MEDIUM','diff-medium']:totalXp<3200?['HARD','diff-hard']:['DEADLY ☠','diff-deadly'];
-  const el=document.getElementById('enc-difficulty');
-  el.className=`diff-bar ${diff[1]}`;el.textContent=`${diff[0]} — ${totalXp.toLocaleString()} XP`;
-}
-function sendEncToInit(){
-  if(!encList.length)return;
-  encList.forEach(e=>combatants.push({id:Date.now()+Math.random()+'',name:e.name,initiative:Math.ceil(Math.random()*20),hp:e.hp,maxHp:e.hp,ac:e.ac,isPlayer:false,status:'ok'}));
-  combatants.sort((a,b)=>b.initiative-a.initiative);
-  renderInitTable();
-  dTab('dm-initiative',document.querySelector('#screen-dm .nav-dm .tab-btn'));
-}
+    </div>
 
-// ═══════════════════════════════════════════════════════
-//  DM — NPCS
-// ═══════════════════════════════════════════════════════
-function renderNpcs(){
-  const npcs=campaignNpcs.length?campaignNpcs:NPCS_DATA;
-  document.getElementById('npc-grid').innerHTML=npcs.map((n,i)=>`
-    <div class="npc-card" onclick="showNpcDetail(${i})">
-      <div class="npc-portrait">
-        <img src="${n.image_file||n.file||''}" alt="${n.name}" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\\'font-size:22px\\'>${n.emoji||'👤'}</span>'">
+    <!-- Language -->
+    <div style="font-family:'Cinzel',serif;font-size:0.62rem;letter-spacing:0.15em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:12px;">Language</div>
+    <div style="padding:12px 14px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;margin-bottom:20px;">
+      <div style="font-family:'Cinzel',serif;font-size:0.82rem;color:var(--text);margin-bottom:8px;">Skill &amp; Companion Descriptions</div>
+      <div style="display:flex;gap:8px;">
+        <button id="lang-en-btn" class="btn" onclick="setLanguage('en')" style="flex:1;">🇬🇧 English</button>
+        <button id="lang-de-btn" class="btn" onclick="setLanguage('de')" style="flex:1;opacity:0.5;">🇩🇪 Deutsch</button>
       </div>
-      <div class="npc-name">${n.name}</div>
-      <div class="npc-title">${n.title||''}</div>
-      <div class="npc-faction">${n.faction||''}</div>
-      <div style="margin-top:4px">
-        <span class="chip ${(n.role||'').includes('Enemy')?'chip-crit':(n.role||'').includes('Ally')?'chip-ok':'chip-hurt'}" style="font-size:7px">${n.role||'Unknown'}</span>
-      </div>
-    </div>`).join('');
-}
-let selectedNpcIdx=-1;
-function showNpcDetail(i){
-  const npcs=campaignNpcs.length?campaignNpcs:NPCS_DATA;
-  if(selectedNpcIdx===i){selectedNpcIdx=-1;document.getElementById('npc-detail').innerHTML='';document.getElementById('npc-detail').classList.add('hidden');return}
-  selectedNpcIdx=i;
-  const n=npcs[i];
-  document.getElementById('npc-detail').classList.remove('hidden');
-  document.getElementById('npc-detail').innerHTML=`
-    <div class="panel panel-dm mt-3">
-      <div style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start">
-        <div style="text-align:center">
-          <div class="npc-portrait" style="width:80px;height:80px;font-size:34px;border-color:rgba(127,29,29,0.3)">
-            <img src="${n.image_file||n.file||''}" alt="${n.name}" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\\'font-size:34px\\'>${n.emoji||'👤'}</span>'">
-          </div>
-          <div style="margin-top:6px;display:flex;flex-direction:column;gap:3px;align-items:center">
-            <span class="chip chip-crit" style="font-size:7px">${n.cr||'?'}</span>
-            <span class="chip chip-ok" style="font-size:7px">HP: ${n.hp||n.max_hp||'?'}</span>
-            <span class="chip chip-hurt" style="font-size:7px">AC: ${n.ac||'?'}</span>
-          </div>
-        </div>
-        <div>
-          <div style="font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--paper);margin-bottom:2px">${n.name}</div>
-          <div style="font-style:italic;color:rgb(220,80,80);font-size:12px;margin-bottom:10px">${n.title||''}</div>
-          ${n.lore?`<p style="font-size:13px;color:rgba(240,232,216,0.55);line-height:1.65;margin-bottom:10px">${n.lore}</p>`:''}
-          ${n.secret||n.dm_secret?`<div class="card-secret"><div class="card-secret-title">🔐 DM SECRET</div><div class="card-secret-text">${n.secret||n.dm_secret}</div></div>`:''}
-        </div>
-      </div>
-    </div>`;
-  document.getElementById('npc-detail').scrollIntoView({behavior:'smooth',block:'nearest'});
-}
+    </div>
 
-// ═══════════════════════════════════════════════════════
-//  DM — REFERENCE (Skills/Items/Companions with secrets)
-// ═══════════════════════════════════════════════════════
-function setRefTab(tab,btn){
-  refTab=tab;
-  document.querySelectorAll('#dm-skills-ref .f-btn').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
-  document.getElementById('ref-skills').classList.toggle('hidden',tab!=='skills');
-  document.getElementById('ref-items').classList.toggle('hidden',tab!=='items');
-  document.getElementById('ref-comps').classList.toggle('hidden',tab!=='comps');
-}
-function setDMSkType(t,btn){
-  dmSkTypeF=t;
-  document.querySelectorAll('#ref-skills .f-btn').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');renderDMSkills();
-}
-function renderDMSkills(){
-  const q=(document.getElementById('dm-sk-search').value||'').toLowerCase();
-  let list=allSkills.filter(s=>dmSkTypeF==='all'||(s.type||'').toLowerCase()===dmSkTypeF.toLowerCase());
-  if(q)list=list.filter(s=>(s.name+s.description).toLowerCase().includes(q));
-  document.getElementById('dm-skills-grid').innerHTML=list.map(s=>`
-    <div class="card card-dm">
-      <div class="card-name">${s.name}</div>
-      <div class="tags">${rankTag(s.rank)}${typeTag(s.type)}${s.rarity?`<span class="tag" style="color:rgba(201,162,39,0.55);border-color:rgba(120,53,15,0.22)">${s.rarity}</span>`:''}</div>
-      <div class="card-desc">${s.description}</div>
-      ${s.effect?`<div class="card-effect">⚡ ${s.effect}</div>`:''}
-      ${s.dnd_effect?`<div style="margin-top:7px;padding:6px 9px;background:rgba(24,10,10,0.6);border:1px solid rgba(127,29,29,0.15);border-radius:2px;font-size:11px">
-        <div style="font-family:'Cinzel',serif;font-size:7px;letter-spacing:2px;color:rgba(220,80,80,0.5);margin-bottom:3px">D&D</div>
-        ${s.dnd_action?`<span style="color:#7aabda">${s.dnd_action} · </span>`:''}${s.dnd_effect}
-        ${s.dnd_cost?`<span style="color:var(--gold)"> · ${s.dnd_cost}</span>`:''}
-      </div>`:''}
-      ${s.dm_secret?`<div class="card-secret"><div class="card-secret-title">🔐 DM SECRET</div><div class="card-secret-text">${s.dm_secret}</div></div>`:''}
-      ${s.flair_note?`<div class="card-flair">「${s.flair_note}」</div>`:''}
-    </div>`).join('');
-}
-function setDMItType(t,btn){
-  dmItTypeF=t;
-  document.querySelectorAll('#ref-items .f-btn').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');renderDMItems();
-}
-function renderDMItems(){
-  const q=(document.getElementById('dm-it-search').value||'').toLowerCase();
-  let list=allItems.filter(i=>dmItTypeF==='all'||(i.type||'').toLowerCase().replace('_',' ')===dmItTypeF.toLowerCase());
-  if(q)list=list.filter(i=>(i.name+(i.description||'')).toLowerCase().includes(q));
-  document.getElementById('dm-items-grid').innerHTML=list.map(i=>`
-    <div class="card card-dm">
-      <div class="card-name">${i.name}</div>
-      <div class="tags">${rankTag(i.rank)}${rarityTag(i.rarity)}${typeTag(i.type)}</div>
-      <div class="card-desc">${i.description}</div>
-      ${i.effect?`<div class="card-effect">⚡ ${i.effect}</div>`:''}
-      ${dndBlock(i)}
-      ${i.dm_secret?`<div class="card-secret"><div class="card-secret-title">🔐 DM SECRET</div><div class="card-secret-text">${i.dm_secret}</div></div>`:''}
-    </div>`).join('');
-}
-function renderDMComps(){
-  document.getElementById('dm-comps-grid').innerHTML=allCompanions.map(c=>{
-    const abilities=(Array.isArray(c.abilities)?c.abilities:(typeof c.abilities==='string'?JSON.parse(c.abilities):[]));
-    return `<div class="card card-dm">
-      <div class="card-name">${c.name}</div>
-      <div class="tags">${typeTag(c.category)}<span class="tag tag-s">${c.rank_range||c.rankRange||''}</span>${(c.element||[]).map(e=>`<span class="tag tag-cult">${e}</span>`).join('')}</div>
-      <div class="card-desc">${c.description}</div>
-      <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">
-        ${abilities.map(a=>`<div style="padding:4px 7px;background:rgba(24,10,10,0.6);border:1px solid rgba(63,30,30,0.3);border-radius:2px">
-          <span style="font-family:'Cinzel',serif;font-size:9px;font-weight:700;color:var(--gold-l)">${a.name}</span>
-          ${a.rank?`<span style="font-size:8px;color:rgb(176,32,32);margin-left:4px">[${a.rank}]</span>`:''}
-          <div style="font-size:11px;color:rgba(240,232,216,0.45);margin-top:1px">${a.description}</div>
-        </div>`).join('')}
-      </div>
-      ${c.dnd_cr?`<div style="margin-top:7px;padding:5px 8px;background:rgba(24,10,10,0.6);border:1px solid rgba(127,29,29,0.15);border-radius:2px;font-size:11px">
-        <div style="font-family:'Cinzel',serif;font-size:7px;letter-spacing:2px;color:rgba(220,80,80,0.45);margin-bottom:2px">D&D</div>
-        <span style="color:rgba(240,232,216,0.5)">${c.dnd_cr} · ${c.dnd_hp||''}</span>
-        ${c.dnd_actions?`<div style="color:rgba(240,232,216,0.45);margin-top:2px">${c.dnd_actions}</div>`:''}
-      </div>`:''}
-      ${c.dm_secret?`<div class="card-secret"><div class="card-secret-title">🔐 DM SECRET</div><div class="card-secret-text">${c.dm_secret}</div></div>`:''}
-    </div>`;
-  }).join('');
-}
+    <div class="btn-row" style="margin-top:4px;">
+      <button class="btn" onclick="closeModal('modal-settings')">Done</button>
+    </div>
+  </div>
+</div>
 
-// ═══════════════════════════════════════════════════════
-//  DM — NOTES
-// ═══════════════════════════════════════════════════════
-async function saveNote(){
-  const content=document.getElementById('note-content').value.trim();
-  if(!content||!currentCampaign)return;
-  const title=document.getElementById('note-title').value.trim();
-  const category=document.getElementById('note-cat').value;
-  const {data}=await sb.from('dm_notes').insert({campaign_id:currentCampaign.id,title,content,category}).select().single();
-  if(data)dmNotes.unshift(data);
-  document.getElementById('note-content').value='';document.getElementById('note-title').value='';
-  renderNotes();
-}
-async function deleteNote(id){
-  await sb.from('dm_notes').delete().eq('id',id);
-  dmNotes=dmNotes.filter(n=>n.id!==id);renderNotes();
-}
-function renderNotes(){
-  document.getElementById('notes-list').innerHTML=dmNotes.map(n=>`
-    <div class="card card-dm mb-3">
-      <div class="flex items-center justify-between mb-2">
-        ${n.title?`<div style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;color:var(--paper)">${n.title}</div>`:'<div></div>'}
-        <div class="flex items-center gap-2">
-          <span class="chip chip-crit" style="font-size:7px">${n.category}</span>
-          <button onclick="deleteNote('${n.id}')" style="background:transparent;border:none;color:rgba(240,232,216,0.3);cursor:pointer;font-size:13px">✕</button>
-        </div>
-      </div>
-      <div style="font-size:12px;color:rgba(240,232,216,0.55);line-height:1.6;white-space:pre-wrap">${n.content}</div>
-    </div>`).join('')||'<div style="color:rgba(240,232,216,0.25);font-style:italic;font-size:13px">No notes yet.</div>';
-}
 
-// ═══════════════════════════════════════════════════════
-//  DM — PLAYERS
-// ═══════════════════════════════════════════════════════
-function renderDMPlayers(){
-  document.getElementById('dm-players-grid').innerHTML=dmCharacters.map(c=>`
-    <div class="card card-dm">
-      <div class="card-name">${c.name}</div>
-      <div style="font-size:10px;color:rgba(240,232,216,0.35);font-style:italic;margin-bottom:8px">${c.title||c.cultivation_realm||''}</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;margin-bottom:8px">
-        <div style="padding:6px;background:rgba(24,10,10,0.5);border:1px solid rgba(127,29,29,0.18);border-radius:2px">
-          <div style="font-family:'Cinzel',serif;font-size:7px;color:rgba(240,232,216,0.3);text-transform:uppercase;letter-spacing:1px">Level</div>
-          <div style="font-family:'Cinzel',serif;font-size:16px;font-weight:700;color:var(--gold)">${c.level}</div>
-        </div>
-        <div style="padding:6px;background:rgba(24,10,10,0.5);border:1px solid rgba(127,29,29,0.18);border-radius:2px">
-          <div style="font-family:'Cinzel',serif;font-size:7px;color:rgba(240,232,216,0.3);text-transform:uppercase;letter-spacing:1px">HP</div>
-          <div style="font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:rgb(52,211,153)">${c.hp}/${c.max_hp}</div>
-        </div>
-        <div style="padding:6px;background:rgba(24,10,10,0.5);border:1px solid rgba(127,29,29,0.18);border-radius:2px">
-          <div style="font-family:'Cinzel',serif;font-size:7px;color:rgba(240,232,216,0.3);text-transform:uppercase;letter-spacing:1px">AC</div>
-          <div style="font-family:'Cinzel',serif;font-size:16px;font-weight:700;color:#7aabda">${c.ac}</div>
-        </div>
-      </div>
-      <div class="stat-row"><span class="stat-l">Realm</span><span class="stat-v" style="font-size:10px">${c.cultivation_realm}</span></div>
-      <div class="stat-row"><span class="stat-l">Sect</span><span class="stat-v" style="font-size:10px">${c.sect||'—'}</span></div>
-      <div class="stat-row"><span class="stat-l">Spirit Stones</span><span class="stat-v" style="font-size:10px">🔶 ${(c.spirit_stones||0).toLocaleString()}</span></div>
-    </div>`).join('')||'<div style="color:rgba(240,232,216,0.25);font-style:italic;font-size:13px">No characters in this campaign.</div>';
-}
+<!-- Delete Character Modal -->
+<div class="modal-bg" id="modal-delete-char">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-title" style="color:#f87171;">⚠ Delete Character</div>
+    
+    <p style="font-size:0.95rem;color:var(--text);margin-bottom:6px;">Are you sure you want to delete</p>
+    <p style="font-family:'Cinzel',serif;font-size:1rem;color:var(--gold);margin-bottom:16px;" id="delete-char-name"></p>
+    <p style="font-size:0.85rem;color:var(--text-dim);margin-bottom:20px;">This will permanently remove all data for this character including stats, skills, inventory, and maps.</p>
+    <div class="btn-row">
+      <button class="btn btn-danger" onclick="deleteCharacter()" style="flex:1;">🗑 Delete Forever</button>
+      <button class="btn" onclick="closeModal('modal-delete-char')" style="flex:1;">Cancel</button>
+    </div>
+  </div>
+</div>
 
-// ═══════════════════════════════════════════════════════
-//  DM — INVITE PLAYER
-// ═══════════════════════════════════════════════════════
-async function invitePlayer(){
-  const email    = document.getElementById('inv-email').value.trim();
-  const username = document.getElementById('inv-username').value.trim();
-  const msg      = document.getElementById('invite-msg');
+<!-- Hidden file inputs for export/import -->
+<input type="file" id="import-items-input" accept=".json" style="display:none" onchange="handleItemsImport(event)">
+<input type="file" id="import-char-input"  accept=".json" style="display:none" onchange="handleCharImport(event)">
 
-  if(!email || !username){
-    msg.className = 'error-msg';
-    msg.textContent = 'Please fill in email and username';
-    msg.classList.remove('hidden');
-    return;
-  }
-  if(!currentCampaign){
-    msg.className = 'error-msg';
-    msg.textContent = 'No campaign selected';
-    msg.classList.remove('hidden');
-    return;
-  }
+<!-- Create Custom Dao Modal -->
+<div class="modal-bg" id="modal-custom-dao">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-title" style="color:var(--gold);">✦ Create Your Dao</div>
+    <div class="form-field" style="margin-bottom:12px;">
+      <label>Dao Name</label>
+      <input type="text" id="custom-dao-name" placeholder="The Dao of ...">
+    </div>
+    <div class="form-field" style="margin-bottom:14px;">
+      <label>Description</label>
+      <textarea id="custom-dao-desc" rows="3" placeholder="Describe the nature of your Dao..."></textarea>
+    </div>
+    <div class="form-field" style="margin-bottom:14px;">
+      <label>Dao Color (accent)</label>
+      <select id="custom-dao-color">
+        <option value="#c9a84c">Gold</option>
+        <option value="#06b6d4">Cyan</option>
+        <option value="#8b5cf6">Purple</option>
+        <option value="#10b981">Jade</option>
+        <option value="#ef4444">Crimson</option>
+        <option value="#f97316">Orange</option>
+        <option value="#e0f2fe">Ice White</option>
+        <option value="#ff6b6b">Chaos Red</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="saveCustomDao()">✦ Forge This Dao</button>
+      <button class="btn btn-danger" onclick="closeModal('modal-custom-dao')">Cancel</button>
+    </div>
+  </div>
+</div>
 
-  // Just show the invite code — player registers themselves and enters the code
-  msg.className = 'success-msg';
-  msg.innerHTML = `
-    ✦ Send this to <strong>${email}</strong>:<br><br>
-    1. Go to <strong>daochronicle.netlify.app</strong><br>
-    2. Register with this email and any password<br>
-    3. Enter invite code: <strong style="font-size:16px;letter-spacing:2px;color:var(--gold)">${currentCampaign.invite_code}</strong>
-  `;
-  msg.classList.remove('hidden');
-}
+<!-- Login Overlay -->
+<div id="login-overlay" style="
+  position:fixed;inset:0;background:var(--ink);z-index:10000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  padding:24px;">
+  <div style="font-family:'Cinzel Decorative',serif;font-size:1.4rem;color:var(--gold);
+    text-shadow:0 0 30px rgba(201,168,76,0.5);margin-bottom:8px;">⚡ Dao Chronicle</div>
+  <div style="background:var(--panel);border:1px solid var(--border-bright);border-radius:10px;
+    padding:28px;width:100%;max-width:360px;position:relative;">
+    <div style="font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.15em;
+      color:var(--gold-dim);text-transform:uppercase;margin-bottom:18px;text-align:center;">
+      Enter the Dao</div>
+    <div style="margin-bottom:12px;">
+      <label style="font-family:'Cinzel',serif;font-size:0.62rem;letter-spacing:0.1em;
+        color:var(--text-dim);text-transform:uppercase;display:block;margin-bottom:4px;">Email</label>
+      <input type="email" id="login-email" placeholder="your@email.com"
+        style="width:100%;" autocomplete="email" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div style="margin-bottom:18px;">
+      <label style="font-family:'Cinzel',serif;font-size:0.62rem;letter-spacing:0.1em;
+        color:var(--text-dim);text-transform:uppercase;display:block;margin-bottom:4px;">Password</label>
+      <input type="password" id="login-password" placeholder="••••••••"
+        style="width:100%;" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button onclick="doLogin()" id="login-submit-btn" style="width:100%;padding:10px;
+      background:rgba(201,168,76,0.12);border:1px solid var(--border-bright);
+      color:var(--gold);font-family:'Cinzel',serif;font-size:0.75rem;
+      letter-spacing:0.12em;text-transform:uppercase;border-radius:6px;cursor:pointer;
+      transition:all 0.2s;" onmouseover="this.style.background='rgba(201,168,76,0.25)'"
+      onmouseout="this.style.background='rgba(201,168,76,0.12)'">
+      Enter
+    </button>
+    <div id="login-error" style="color:#f87171;font-size:0.8rem;text-align:center;
+      margin-top:10px;display:none;font-family:'Crimson Pro',serif;"></div>
+  </div>
+</div>
 
-// ═══════════════════════════════════════════════════════
-//  DM DICE
-// ═══════════════════════════════════════════════════════
-function dmRoll(sides){
-  const r=Math.ceil(Math.random()*sides);
-  document.getElementById('dm-dice-result').textContent=r;
-  document.getElementById('dm-dice-info').textContent=`d${sides} — result: ${r}`;
-}
+<!-- Loading overlay -->
+<div id="loading-overlay" style="
+  position:fixed;inset:0;background:var(--ink);z-index:9999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;">
+  <div style="font-family:'Cinzel Decorative',serif;font-size:1.4rem;color:var(--gold);
+    text-shadow:0 0 30px rgba(201,168,76,0.5);">⚡ Dao Chronicle</div>
+  <div style="width:160px;height:3px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;">
+    <div id="loading-bar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--qi),var(--gold));
+      border-radius:2px;transition:width 0.4s ease;"></div>
+  </div>
+  <div id="loading-msg" style="font-family:'Cinzel',serif;font-size:0.65rem;
+    letter-spacing:0.2em;color:var(--text-dim);text-transform:uppercase;">Awakening the Dao…</div>
+</div>
 
-// ═══════════════════════════════════════════════════════
-//  TAB SWITCHING
-// ═══════════════════════════════════════════════════════
-function pTab(id,btn){
-  document.querySelectorAll('#screen-player .tab-panel').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('#screen-player .tab-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  btn.classList.add('active');
-  window.scrollTo(0,0);
-}
-function dTab(id,btn){
-  document.querySelectorAll('#screen-dm .tab-panel').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('#screen-dm .tab-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  btn.classList.add('active');
-  window.scrollTo(0,0);
-}
+<!-- Plaque Detail Modal -->
+<div class="modal-bg" id="modal-plaque">
+  <div class="modal" style="max-width:620px;">
+    <div class="modal-title" id="plaque-modal-name" style="color:var(--gold);font-size:1rem;"></div>
+    <div id="plaque-modal-img-wrap"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;" id="plaque-modal-badges"></div>
+    <div style="font-size:0.88rem;color:var(--text);margin-bottom:8px;" id="plaque-modal-desc"></div>
+    <div class="plaque-lore" id="plaque-modal-lore"></div>
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn btn-danger" onclick="closeModal('modal-plaque')">Close</button>
+    </div>
+  </div>
+</div>
 
-// ═══════════════════════════════════════════════════════
-//  HARDCODED FALLBACK DATA (if Supabase DB is empty)
-// ═══════════════════════════════════════════════════════
-const HARDCODED_SKILLS=[
-  {name:'Sword Dance',rank:'C',rarity:'Rare',type:'Soul Skill',subcategory:'Sword Art',description:'Deine Seele synchronisiert sich mit der Schwingung deines Schwertes.',effect:'Einmal pro Kampf kannst du eine Soul Wave aussenden.',dnd_effect:'1/combat: extra 2d8 soul damage, 30ft',dnd_action:'Bonus Action'},
-  {name:'Lotus Sword Dance',rank:'B',rarity:'Legendary',type:'Soul Skill',subcategory:'Sword Art',description:'Deine Seele erblüht in der Form eines Lotus.',effect:'Erschafft Lotusblätter, die zusätzliche Ziele angreifen.',dnd_effect:'Hit up to 3 targets within 20ft for 1d6 each',dnd_action:'Action'},
-  {name:'Soul Severance',rank:'B',rarity:'Legendary',type:'Soul Skill',subcategory:'Sword Art',description:'Schneidet durch Geist und Form.',effect:'Ignoriert Rüstung, verursacht reinen Seelenschaden.',dnd_effect:'Ignore AC, 3d8 psychic. DC 14 WIS or –2 all rolls 1 round',dnd_action:'Action'},
-  {name:'Thunder Punch',rank:'B',rarity:'Legendary',type:'Qi Skill',subcategory:'Fist Art',description:'Schläge geladen mit Donner-Qi.',effect:'Elektrischer Schaden und Paralyse.',dnd_effect:'1d10+STR lightning. DC 13 CON or paralyzed 1 round',dnd_action:'Action'},
-  {name:'Stone Skin Technique',rank:'B',rarity:'Legendary',type:'Qi Skill',subcategory:'Defense Art',description:'Der Körper wird hart wie Stein.',effect:'Halbiert physischen Schaden.',dnd_effect:'Resistance non-magical B/P/S for 1 min (1/day)',dnd_action:'Bonus Action'},
-  {name:'Sword of Silent Stars',rank:'A',rarity:'Mythic',type:'Soul Skill',subcategory:'Sword Art',description:'Ein lautloses Schwert, das Raum und Geist zerschneidet.',effect:'Ignoriert alle Barrieren.',flair_note:'Das Universum atmet — und du zerschneidest es.',dnd_effect:'4d10 force, ignores resistance & magical AC',dnd_action:'Action',dnd_cost:'30 Qi'},
-  {name:'Heaven-Breaking Body',rank:'A',rarity:'Mythic',type:'Qi Skill',subcategory:'Body Refinement',description:'Der Körper wird zur Waffe des Himmels.',effect:'Verdreifacht physische Kraft.',dnd_effect:'STR → 24 for 1 min. Unarmed 2d10+7.',dnd_action:'Bonus Action'},
-  {name:'Thunder Heart Circulation',rank:'A',rarity:'Mythic',type:'Cultivation Technique',focus:'Qi – Thunder Path',description:'Das Herz schlägt im Rhythmus des Donners.',effect:'Erhöht Thunder-Qi und Resistenz.',dnd_effect:'Resistance lightning. Lightning spells +2d6.',dnd_action:'Passive'},
-  {name:'Thunder Domain of the God-Tyrant',rank:'S',rarity:'Immortal',type:'Mythic Art',subcategory:'Domain',description:'Göttliche Donner-Domain.',effect:'Massiver Blitzschaden.',dnd_effect:'60ft: 8d10 lightning/round (DC 18 DEX half). 1 min.',dnd_action:'Action',dm_secret:'Heaven-Realm inspectors investigate within 1d4 days of use.'},
-  {name:'Dual Energy Technique',rank:'SS',rarity:'Saint',type:'Cultivation Technique',focus:'Dual Soul',description:'Verbotene Seelenmethode. Zwei unabhängige Bewusstseinsströme.',effect:'Zwei Techniken gleichzeitig. Fehler zerreißt die Seele.',dnd_effect:'Use 2 ki per turn. Both fail saves: 4d10 psychic.',dnd_action:'Free (attunement)',dm_secret:'Banned by Heavenly Council. An Immortal Realm hunter has been dispatched.'},
-  {name:'Wind Step',rank:'C',rarity:'Rare',type:'Qi Skill',subcategory:'Movement Art',description:'Bewegungen werden windgleich.',effect:'Erhöhte Geschwindigkeit.',dnd_effect:'+20ft move, ignore OA 1/round',dnd_action:'Bonus Action'},
-  {name:'Domain of Still Waters',rank:'A',rarity:'Mythic',type:'Mythic Art',subcategory:'Domain',description:'Beruhigt Raum, Qi und Geist.',effect:'Regeneration und Neutralisation.',dnd_effect:'30ft: allies 1d8 HP/round. Enemies DC 15 WIS or no ki.',dnd_action:'Conc. 10 min'},
-];
-
-const HARDCODED_ITEMS=[
-  {name:'Moonlit Petal Sword',rank:'B',type:'Weapon',subtype:'Sword',energy:'Soul',description:'Ein schlankes Schwert, dessen Klinge im Mondlicht schimmert.',effect:"Petal Slash — erzeugt dünne Seelenschnitte.",dnd_damage:'1d8 Soul',price:8000},
-  {name:'Thunderstrike Gauntlets',rank:'A',type:'Weapon',subtype:'Gauntlets',energy:'Qi',description:'Schwere Qi-verstärkte Handschuhe, die wie Donnerwolken brummen.',effect:'Fist-Arts +30%, elektrische Qi-Stöße.',dnd_damage:'1d8+2 lightning',price:20000},
-  {name:'Starfall Battle Coat',rank:'B',type:'Clothing',subtype:'Coat',energy:'Soul',description:'Dunkle Jacke aus sternenfunkelndem Stoff.',effect:'Reduziert Soul-Schaden.',dnd_ac:'+2 AC, Adv WIS saves',price:8000},
-  {name:'Eye of True Sight',rank:'B',type:'Artifact',energy:'Soul',description:'Kristallauge, das Verborgenes enthüllt.',effect:'Sieht durch Illusionen.',dnd_effect:'Truesight 60ft for 1h (1/day)',dm_secret:'Harvested from a living heavenly seer who actively hunts it.',price:8000},
-  {name:'Swiftwind Talisman',rank:'D',type:'Utility Item',description:'Talisman mit Windsymbolen.',effect:'Temporärer Geschwindigkeitsschub.',dnd_effect:'+30ft move, ignore OA (1 use)',price:500},
-  {name:'Bodhi Leaf',type:'Material',rarity:'Blue',element:'Wood/Soul',description:'Blätter des heiligen Bodhi-Baums.',effect:'Grundzutat für Seelen-Dans.',price:300,is_craftable:false},
-  {name:'Spirit Flame Crystal',type:'Material',rarity:'Purple',element:'Fire',description:'Kristall aus geronnener Geisterflamme.',effect:'Feuer-Qi-Dan Zutat.',price:1200,is_craftable:false},
-  {name:'Dragon Blood Herb',type:'Material',rarity:'Purple',element:'Qi/Body',description:'Mit drakonischem Blut durchdrungenes Kraut.',effect:'Körper-Qi-Dan Kernzutat.',price:2000,is_craftable:false},
-  {name:'Mind Cultivation Pill',type:'Cultivation Pill',rarity:'Blue',element:'Soul',description:'Klärt das Bewusstsein.',effect:'Erhöht Soul-Clarity.',dnd_effect:'Advantage on next Concentration check',price:1500,is_craftable:true},
-  {name:'Crimson Flame Burst Pill',type:'Cultivation Pill',rarity:'Purple',element:'Fire/Qi',description:'Erhöht explosive Feuertechniken.',effect:'Verstärkt Feuer-Qi-Angriffe stark.',dnd_effect:'Fire abilities +2d6 for 1 hour',price:5000,is_craftable:true},
-];
-
-const HARDCODED_COMPANIONS=[
-  {name:'Red Flame Fox',category:'Lesser Spirit Companion',rank_range:'D → A',element:['Fire'],description:'Wendiger flammenfarbener Fuchs. Schweif glüht wie brennende Seide.',special:'Je stärker die Bindung, desto heller sein Feuer.',evolution:['Flame Fox (D)','Crimson Tail Fox (C)','Spirit Fox (B)','Nine-Tail Kitsune (A)'],flair_note:'Jeder Schweif ein Feuer, jede Flamme ein Geheimnis.',dnd_cr:'CR 2 → CR 10',dnd_hp:'30 → 120 HP',abilities:[{name:'Ember Bite',description:'Brennende Glutwunden.'},{name:'Flame Dash',description:'Brennende Spur hinterlassen.'},{name:'Kitsune\'s Blessing',description:'Illusionsfeuer.',rank:'A'}]},
-  {name:'Qinglong – Azure Dragon of the East',category:'Divine Beast',rank_range:'B → S',element:['Wood','Storm'],description:'Der östliche Wächter des Lebens. Smaragdgrüne Schuppen.',special:'Erwacht in Gegenwart reinen Lebens-Qi.',evolution:['Azure Serpent (B)','Skywood Dragon (A)','Qinglong (S)'],flair_note:'Im Wachsen liegt die wahre Macht des Himmels.',dnd_cr:'CR 18',dnd_hp:'300 HP, AC 20',dm_secret:'Only bonds with one who has never killed for personal gain.',abilities:[{name:'Verdant Tempest',description:'Grüne Sturmwinde.'},{name:'Root of Heaven',description:'Schließt Wunden.'},{name:"Dragon's Cycle",description:'Erweckt Tote oder verjüngt Lebende.',rank:'S'}]},
-  {name:'Suzaku – The Origin Phoenix',category:'Divine Beast',rank_range:'B → S',element:['Fire','Rebirth'],description:'Der erste aller Flammenvögel. Trägt das Urfeuer.',special:'Hinterlässt bei Tod ein Origin Ember.',evolution:['Crimson Chick (B)','True Phoenix (A)','Suzaku (S)'],flair_note:'Feuer erinnert das Universum daran, dass es lebt.',dnd_cr:'CR 20',dnd_hp:'350 HP, AC 19',dm_secret:'Rebirth only triggers if partner has died for others at least once.',abilities:[{name:'Sunfire Feathers',description:'Brennende Federn aus Sternenfeuer.'},{name:'Rebirth Song',description:'Wiederbelebt Verbündete.'},{name:'Origin Flame',description:'Reines Schöpfungsfeuer.',rank:'S'}]},
-  {name:'Purple Thunder Sparrow',category:'Lesser Spirit Companion',rank_range:'D → B',element:['Thunder'],description:'Kleiner violetter Vogel, der elektrische Funken aussendet.',special:'Loyal gegenüber Thunder-Path Cultivators.',evolution:['Thunder Chick (D)','Violet Spark Sparrow (C)','Purple Thunder Sparrow (B)'],dnd_cr:'CR 1 → CR 5',dnd_hp:'18 → 75 HP',abilities:[{name:'Static Peck',description:'Elektrische Ladung.'},{name:'Thunder Cry',description:'Betäubt Gegner.'},{name:'Storm Sync',description:'Synchronisiert Donner-Qi.',rank:'B'}]},
-];
-
-// ═══════════════════════════════════════════════════════
-//  BOOT
-// ═══════════════════════════════════════════════════════
-(async function init(){
-  const {data:{session}}=await sb.auth.getSession();
-  if(session){
-    await afterLogin(session.user);
-  } else {
-    showScreen('screen-auth');
-  }
-  // Init combat defaults
-  resetCombat();
-  renderEncPool();
-  updateEncList();
-})();
-
-sb.auth.onAuthStateChange((event,session)=>{
-  if(event==='SIGNED_OUT'){showScreen('screen-auth')}
-});
-</script>
+<script src="app.js"></script>
 </body>
 </html>
